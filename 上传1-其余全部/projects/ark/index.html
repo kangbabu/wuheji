@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方舟市场 · 第七区走廊尽头的摊位</title>
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="icon" href="../../icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wuheji.pages.dev/projects/ark/">
+<meta property="og:title" content="方舟市场 · 第七区走廊尽头的摊位">
+<meta property="og:description" content="末世方舟的柜台经营。买进、卖出、定价、被记住，撑过一周又一周翻倍的房租。">
+<meta property="og:image" content="https://wuheji.pages.dev/assets/covers/ark-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wuheji.pages.dev/assets/covers/ark-cover.jpg">
+<meta name="description" content="方舟市场——一款末世像素经营游戏。买进，卖出，撑过每一天。">
+<style>
+:root{
+  --ink:#080605; --bg:#100d09; --panel:#17120d; --panel2:#1e1811;
+  --line:#2b2118; --line2:#3a2c1e;
+  --rust:#8a4b2a; --gold:#c9a24a; --gold2:#e2bd6a;
+  --paper:#e9dfd1; --dim:#8a8078; --dim2:#5c534a;
+  --cyan:#4fd1c5;
+  --font:"Zpix","Fusion Pixel 12px Proportional SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --maxw:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--paper);
+  font-family:var(--font);font-size:15px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+/* 全局颗粒 + 扫描线 */
+body::before{
+  content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.35) 2px 3px);
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{position:relative;z-index:2}
+/* 开场之后的内容统一压在不透明底层上，避免固定 stage 透出来 */
+.hero,.wrap>section:not(.opening),.wrap>footer{position:relative;z-index:1;background:var(--bg)}
+
+/* ---------- 顶栏 ---------- */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:20;height:58px;
+  display:flex;align-items:center;gap:26px;padding:0 clamp(16px,4vw,44px);
+  border-bottom:1px solid transparent;transition:background .3s,border-color .3s,backdrop-filter .3s;
+}
+.nav.on{background:rgba(10,8,6,.82);border-bottom-color:var(--line);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.08em}
+.mark{
+  width:22px;height:22px;display:grid;place-items:center;border-radius:5px;
+  background:#1a1410;border:1px solid #8a6a22;color:var(--gold);font-size:14px;line-height:1;
+  box-shadow:0 0 12px rgba(201,162,74,.18);
+}
+.links{display:flex;gap:22px;margin-left:auto;font-size:13px;color:var(--dim)}
+.links a{transition:color .2s}
+.links a:hover{color:var(--gold2)}
+.nav .mini{
+  font-size:12px;padding:7px 13px;border:1px solid var(--line2);border-radius:2px;color:var(--gold);
+  transition:border-color .2s,background .2s;
+}
+.nav .mini:hover{border-color:var(--gold);background:rgba(201,162,74,.08)}
+
+/* ---------- 开场：废弃码头 · 视差 ---------- */
+.opening{position:relative;height:120vh;background:#06070b}
+.stage{position:fixed;left:0;top:0;width:100%;height:100vh;overflow:hidden;--p:0;z-index:0;pointer-events:none}
+.stage.hide{opacity:0;visibility:hidden}
+.stage::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 55%,transparent 45%,rgba(4,4,6,.72) 100%)}
+.stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.45;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay}
+.l{position:absolute;inset:0;will-change:transform}
+.l-sky{
+  background:linear-gradient(180deg,#05070d 0%,#0a0f1a 26%,#151a28 42%,#2d2432 53%,#5a3a29 59.5%,#8a4b2a 62%,#c97a3e 62%);
+  transform:translate3d(0,calc(var(--p)*-2.5vh),0);
+}
+.stars{position:absolute;inset:0 0 40% 0;opacity:.5;
+  background-image:radial-gradient(1px 1px at 12% 18%,#c9d4e2 50%,transparent 51%),
+    radial-gradient(1px 1px at 27% 9%,#9fb0c4 50%,transparent 51%),
+    radial-gradient(1px 1px at 41% 22%,#c9d4e2 50%,transparent 51%),
+    radial-gradient(1px 1px at 58% 12%,#8fa0b4 50%,transparent 51%),
+    radial-gradient(1px 1px at 73% 26%,#c9d4e2 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 15%,#9fb0c4 50%,transparent 51%),
+    radial-gradient(1px 1px at 34% 33%,#7f90a4 50%,transparent 51%),
+    radial-gradient(1px 1px at 66% 38%,#7f90a4 50%,transparent 51%);
+}
+.l-sun{inset:0 0 auto 0;height:62%;overflow:hidden;z-index:1;transform:translate3d(0,calc(var(--p)*-4vh),0)}
+.haze{ /* 地平线上的暖雾 */
+  position:absolute;left:0;right:0;bottom:0;height:26vh;pointer-events:none;
+  background:linear-gradient(to top,rgba(207,132,74,.40),rgba(160,96,62,.14) 44%,transparent 80%);
+  filter:blur(7px);
+}
+.sun{
+  position:absolute;left:9%;bottom:-8.5vh;width:17vh;height:17vh;border-radius:50%;
+  background:radial-gradient(circle at 50% 46%,#ffeecb 0 34%,#f3d79a 54%,#e0a95e 78%,#b96f38 100%);
+  box-shadow:0 0 12vh 4vh rgba(226,169,94,.35),0 0 34vh 10vh rgba(201,122,62,.22);
+}
+.l-sun::after{ /* 太阳上方的一层热气 */
+  content:"";position:absolute;left:-30%;right:-30%;bottom:0;height:16vh;
+  background:radial-gradient(60% 100% at 50% 100%,rgba(255,226,170,.28),transparent 70%);
+}
+.l-sea{
+  top:62%;bottom:0;
+  background:linear-gradient(180deg,#2a2c34 0%,#1b2430 18%,#141c26 52%,#0a1016 100%);
+  transform:translate3d(0,calc(var(--p)*-6vh),0);
+}
+.l-sea::before{ /* 横向波纹 */
+  content:"";position:absolute;inset:0;opacity:.5;
+  background:repeating-linear-gradient(180deg,rgba(150,175,200,.10) 0 1px,transparent 1px 7px);
+}
+.glint{ /* 海面上太阳的倒影 */
+  position:absolute;left:11%;top:0;width:16vh;height:86%;
+  background:linear-gradient(180deg,rgba(255,235,190,.62),rgba(243,215,154,.28) 22%,rgba(201,122,62,.12) 52%,transparent 92%);
+  -webkit-mask-image:radial-gradient(48% 60% at 50% 8%,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%);
+  mask-image:radial-gradient(48% 60% at 50% 8%,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%);
+  filter:blur(7px);opacity:.9;
+}
+.l-ark{inset:auto 5% 35.2% auto;height:21vh;transform:translate3d(0,calc(var(--p)*-6vh),0)}
+.l-ark svg{height:100%;width:auto;display:block}
+.l-ruins{
+  inset:auto auto 38% 30%;width:31vw;height:6.5vh;opacity:.9;
+  transform:translate3d(0,calc(var(--p)*-5vh),0);
+}
+.l-pier{inset:auto 0 0 0;height:22vh;transform:translate3d(0,calc(var(--p)*-9vh),0)}
+.l-pier>svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* 海鸥 */
+.gull{position:absolute;bottom:calc(100% - 12px);transform-origin:50% 100%}
+.gull.g1{left:11.6%;width:5.4vh;animation:bob 6.5s ease-in-out infinite}
+.gull.g2{left:77.2%;width:3.4vh;animation:bob 8.2s ease-in-out infinite -3.1s}
+.gull svg{width:100%;height:auto;display:block;overflow:visible}
+.wing{transform-box:fill-box;transform-origin:18% 88%}
+.g1 .wing-near{animation:flap 7.3s cubic-bezier(.3,0,.4,1) infinite}
+.g1 .wing-far{animation:flapFar 7.3s cubic-bezier(.3,0,.4,1) infinite}
+.g2 .wing-near{animation:flap 9.4s cubic-bezier(.3,0,.4,1) infinite -2.2s}
+.g2 .wing-far{animation:flapFar 9.4s cubic-bezier(.3,0,.4,1) infinite -2.2s}
+@keyframes flap{
+  0%,62%{transform:rotate(0deg)}
+  66%{transform:rotate(-58deg)}
+  70%{transform:rotate(-6deg)}
+  74%{transform:rotate(-52deg)}
+  78%,100%{transform:rotate(0deg)}
+}
+@keyframes flapFar{
+  0%,63%{transform:rotate(0deg)}
+  67%{transform:rotate(-46deg)}
+  71%{transform:rotate(-2deg)}
+  75%{transform:rotate(-42deg)}
+  79%,100%{transform:rotate(0deg)}
+}
+@keyframes bob{
+  0%,60%,100%{transform:translateY(0)}
+  64%{transform:translateY(-3px)}
+  71%{transform:translateY(-2px)}
+  78%{transform:translateY(0)}
+}
+.stage-fade{
+  position:absolute;inset:0;background:#06070b;pointer-events:none;
+  opacity:calc(var(--p)*.34);
+}
+.cue{
+  position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);z-index:4;
+  font-size:11px;letter-spacing:.42em;color:#b9a98f;text-align:center;
+  opacity:calc(1 - var(--p)*3.4);
+}
+.cue i{display:block;width:1px;height:34px;margin:10px auto 0;background:linear-gradient(180deg,#b9a98f,transparent);
+  animation:cueDrop 2.4s ease-in-out infinite}
+@keyframes cueDrop{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(6px);opacity:1}}
+
+/* ---------- 首屏 ---------- */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;background:var(--bg);
+  padding:110px clamp(16px,4vw,44px) 70px}
+.hero::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:22vh;z-index:1;pointer-events:none;
+  background:linear-gradient(to bottom,var(--bg) 0%,rgba(16,13,9,.72) 45%,transparent 100%);
+}
+.hero .bgshot{
+  position:absolute;inset:-4% -2%;background:url(img/day.png) center/cover no-repeat;
+  filter:blur(14px) saturate(.6) brightness(.32);transform:scale(1.08);
+}
+.hero .veil{position:absolute;inset:0;
+  background:
+   radial-gradient(70% 60% at 72% 42%,rgba(138,75,42,.20),transparent 62%),
+   radial-gradient(60% 50% at 20% 80%,rgba(79,209,197,.05),transparent 60%),
+   linear-gradient(to bottom,rgba(8,6,5,.86),rgba(8,6,5,.62) 45%,var(--bg) 96%);
+}
+.hero .inner{position:relative;max-width:var(--maxw);margin:0 auto;width:100%;
+  display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+
+.kicker{font-size:11.5px;letter-spacing:.42em;color:var(--rust);text-transform:uppercase;margin-bottom:18px}
+h1{
+  font-size:clamp(46px,7.2vw,86px);line-height:1.02;margin:0 0 22px;letter-spacing:.1em;
+  font-weight:800;color:#f3ebdd;text-shadow:0 0 42px rgba(138,75,42,.35);
+}
+h1 span{display:block;font-size:.26em;letter-spacing:.5em;color:var(--dim);margin-top:16px;font-weight:400}
+.lede{color:#c3b6a4;max-width:34em;margin:0 0 28px}
+.lede b{color:var(--gold2);font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 30px;padding:0;list-style:none}
+.chips li{
+  font-size:12px;color:#b9ab97;padding:5px 11px;border:1px solid var(--line2);border-radius:2px;
+  background:rgba(23,18,13,.7);
+}
+.cta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:2px;
+  background:linear-gradient(180deg,#d8b25e,#b98f3c);color:#150f07;font-weight:700;letter-spacing:.06em;
+  border:1px solid #e2bd6a;box-shadow:0 8px 30px rgba(201,162,74,.22);transition:transform .15s,box-shadow .2s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(201,162,74,.32)}
+.btn.ghost{background:transparent;color:var(--gold);border-color:var(--line2);box-shadow:none;font-weight:400}
+.btn.ghost:hover{border-color:var(--gold);background:rgba(201,162,74,.07)}
+.btn small{font-weight:400;opacity:.72;font-size:12px}
+
+.cameo{position:relative;justify-self:center;width:min(360px,84%)}
+.cameo .glow{
+  position:absolute;inset:-14% -10%;background:radial-gradient(closest-side,rgba(201,162,74,.22),rgba(138,75,42,.10) 55%,transparent 72%);
+  filter:blur(6px);
+}
+.cameo img{position:relative;width:100%;filter:drop-shadow(0 24px 60px rgba(0,0,0,.6))}
+.cameo figcaption{
+  position:relative;margin-top:6px;font-size:12.5px;color:var(--dim);text-align:center;letter-spacing:.06em;
+}
+.cameo figcaption b{color:var(--gold);font-weight:500}
+
+.scrollhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:11px;
+  letter-spacing:.4em;color:var(--dim2);z-index:3}
+
+/* ---------- 通用版式 ---------- */
+section{padding:96px clamp(16px,4vw,44px)}
+.inner{max-width:var(--maxw);margin:0 auto}
+.sechead{margin-bottom:52px}
+.sechead .k{font-size:11px;letter-spacing:.42em;color:var(--rust);text-transform:uppercase}
+.sechead h2{font-size:clamp(28px,3.6vw,40px);margin:12px 0 0;letter-spacing:.14em;font-weight:800;color:#f0e7d8}
+.sechead .r{width:56px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin-top:18px}
+.sechead p{margin:16px 0 0;color:var(--dim);max-width:38em}
+
+/* 世界观 */
+.world{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:start}
+.rows{display:grid;gap:0}
+.row{display:grid;grid-template-columns:104px 1fr;gap:22px;padding:20px 0;border-top:1px solid var(--line)}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row .t{font-size:13px;color:var(--gold);letter-spacing:.16em}
+.row .d{color:#bdb0a0;font-size:14px;line-height:1.9}
+.row .d b{color:#ded2c0;font-weight:600}
+
+.quote{
+  border:1px solid var(--line);border-left:2px solid var(--rust);background:rgba(23,18,13,.7);
+  padding:26px 28px;color:#cfc2b0;font-size:15px;line-height:2;
+}
+.quote .who{display:block;margin-top:14px;font-size:12px;color:var(--dim);letter-spacing:.2em}
+.quote em{color:var(--gold2);font-style:normal}
+
+/* 玩法卡 */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.card{
+  position:relative;padding:28px 26px 30px;background:linear-gradient(180deg,rgba(30,24,17,.9),rgba(23,18,13,.9));
+  border:1px solid var(--line);transition:transform .25s,border-color .25s,background .25s;
+}
+.card:hover{transform:translateY(-3px);border-color:var(--line2)}
+.card .num{position:absolute;top:18px;right:22px;font-size:11px;color:var(--dim2);letter-spacing:.3em}
+.card h3{margin:0 0 12px;font-size:17px;letter-spacing:.1em;color:#f0e7d8;font-weight:700}
+.card p{margin:0;color:#a99d8e;font-size:14px;line-height:1.95}
+.card p b{color:var(--gold2);font-weight:600}
+.card .tag{display:inline-block;margin-top:16px;font-size:11.5px;color:var(--rust);letter-spacing:.18em}
+.card::after{content:"";position:absolute;left:0;top:0;width:2px;height:0;background:var(--rust);transition:height .3s}
+.card:hover::after{height:100%}
+
+/* 截图 */
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.shot{position:relative;overflow:hidden;border:1px solid var(--line);background:#000;cursor:zoom-in}
+.shot img{width:100%;transition:transform .5s,filter .5s;filter:saturate(.92) brightness(.95)}
+.shot:hover img{transform:scale(1.03);filter:saturate(1.05) brightness(1.05)}
+.shot figcaption{
+  position:relative;padding:13px 2px 2px;font-size:12px;color:var(--dim);letter-spacing:.08em;
+}
+.shot.wide{grid-column:span 3}
+
+/* 配置表 */
+.spec{width:100%;border-collapse:collapse;font-size:14px}
+.spec tr{border-top:1px solid var(--line)}
+.spec tr:last-child{border-bottom:1px solid var(--line)}
+.spec th{width:150px;text-align:left;padding:15px 0;color:var(--dim);font-weight:400;letter-spacing:.12em;font-size:12.5px}
+.spec td{padding:15px 0;color:#c6b9a7}
+.spec td b{color:var(--gold2);font-weight:600}
+
+/* 下载 */
+.dl{
+  position:relative;overflow:hidden;border:1px solid var(--line2);
+  background:linear-gradient(135deg,rgba(26,20,16,.95),rgba(17,13,9,.95));
+  padding:44px clamp(22px,4vw,48px);
+}
+.dl::before{
+  content:"";position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(201,162,74,.14),transparent 70%);
+}
+.dl .top{display:flex;justify-content:space-between;gap:30px;align-items:flex-end;flex-wrap:wrap}
+.dl h3{margin:0;font-size:26px;letter-spacing:.12em;color:#f0e7d8}
+.dl .file{font-size:12.5px;color:var(--dim);margin-top:10px;letter-spacing:.06em}
+.dl .file code{color:var(--gold);background:rgba(201,162,74,.08);padding:2px 7px;border:1px solid rgba(201,162,74,.18)}
+.dl .meta{display:flex;gap:26px;flex-wrap:wrap;margin:30px 0 34px;padding:0;list-style:none;font-size:12.5px;color:var(--dim)}
+.dl .meta b{display:block;color:#d6c9b6;font-size:15px;font-weight:600;margin-top:4px}
+.note{margin-top:22px;font-size:12.5px;color:var(--dim2);line-height:1.9;border-top:1px dashed var(--line);padding-top:18px}
+.note b{color:#b2a696;font-weight:500}
+
+/* 更新日志 */
+.log{display:grid;gap:0}
+.entry{display:grid;grid-template-columns:120px 1fr;gap:26px;padding:22px 0;border-top:1px solid var(--line)}
+.entry:last-child{border-bottom:1px solid var(--line)}
+.entry .v{font-size:13px;color:var(--gold);letter-spacing:.14em}
+.entry .v small{display:block;color:var(--dim2);font-size:11.5px;letter-spacing:.1em;margin-top:4px}
+.entry ul{margin:0;padding-left:16px;color:#a99d8e;font-size:13.5px;line-height:2}
+.entry li::marker{color:var(--rust)}
+
+/* 页脚 */
+footer{border-top:1px solid var(--line);padding:44px clamp(16px,4vw,44px) 56px;color:var(--dim2);font-size:12px}
+footer .inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer b{color:#9a8f80;font-weight:500}
+
+/* 灯箱 */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(5,4,3,.94);display:none;align-items:center;justify-content:center;padding:4vw;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+
+/* 进入动画 */
+.rv{opacity:0;transform:translateY(28px);filter:blur(3px);
+  transition:opacity .8s cubic-bezier(.2,.7,.3,1),transform .8s cubic-bezier(.2,.7,.3,1),filter .8s}
+.rv.in{opacity:1;transform:none;filter:none}
+
+@media(max-width:860px){
+  .hero .inner{grid-template-columns:1fr;gap:34px}
+  .cameo{order:-1;width:min(280px,64%)}
+  .world{grid-template-columns:1fr;gap:34px}
+  .cards{grid-template-columns:1fr}
+  .shots{grid-template-columns:1fr}
+  .shot.wide{grid-column:auto}
+  .links{display:none}
+  .row{grid-template-columns:1fr;gap:6px}
+  .entry{grid-template-columns:1fr;gap:8px}
+  .spec th{width:104px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <a class="brand" href="#top"><span class="mark">$</span> 方舟市场</a>
+  <div class="links">
+    <a href="#world">世界观</a>
+    <a href="#play">玩法</a>
+    <a href="#shots">截图</a>
+    <a href="#spec">配置</a>
+    <a href="#log">更新</a>
+  </div>
+  <a class="mini" href="#dl">下载</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= 首屏：方舟市场 · 视差开场 ================= -->
+<section class="istage" id="top">
+  <div class="ihero" id="ihero">
+
+    <!-- 远景：海、沉没一半的太阳、占据右半天空的巨船 -->
+    <div class="ilayer ilayer--far" data-depth="0.10" data-scroll="0.06" data-zoom="0.10">
+      <img class="only-land" src="intro/scene.jpg" alt="沉没一半的太阳与巨船" />
+      <img class="only-port" src="intro/scene_p.jpg" alt="沉没一半的太阳与巨船" />
+      <div class="ismoke" id="ismoke"></div>
+    </div>
+
+    <!-- 海鸥 -->
+    <div class="ilayer ilayer--birds" data-depth="0.16" data-scroll="0.10" data-zoom="0.03">
+      <div class="ibirds">
+        <div class="ibird ibird--a" style="--dur:32s;--delay:3s">
+          <svg viewBox="0 0 40 14" aria-hidden="true"><path d="M0 11.8C6.6 4.4 12.3 3.4 18.5 9.1c.5.5 1.6.5 2.1 0C27 3.4 32.8 4.4 40 11.8c-6.5-3.9-12.1-3.4-18.1 1.4-.7.55-1.9.55-2.6 0C13.2 8.4 6.8 7.9 0 11.8Z"/></svg>
+        </div>
+        <div class="ibird ibird--b" style="--dur:41s;--delay:19s">
+          <svg viewBox="0 0 40 14" aria-hidden="true"><path d="M0 11.8C6.6 4.4 12.3 3.4 18.5 9.1c.5.5 1.6.5 2.1 0C27 3.4 32.8 4.4 40 11.8c-6.5-3.9-12.1-3.4-18.1 1.4-.7.55-1.9.55-2.6 0C13.2 8.4 6.8 7.9 0 11.8Z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中景：丛林带 -->
+    <div class="ilayer ilayer--mid" data-depth="0.28" data-scroll="0.20" data-zoom="0.06">
+      <img src="intro/jungle.png" alt="丛林剪影" />
+    </div>
+
+    <!-- 近景：废弃码头 -->
+    <div class="ilayer ilayer--near" data-depth="0.52" data-scroll="0.56" data-zoom="0.16">
+      <img src="intro/dock.png" alt="废弃码头" />
+    </div>
+
+    <!-- 大气层 -->
+    <div class="iatmos">
+      <div class="isun-glow"></div>
+      <div class="ifog ifog--2"></div>
+      <div class="ifog ifog--1"></div>
+      <div class="ileak"></div>
+      <div class="ihalftone"></div>
+      <div class="iscanlines"></div>
+      <canvas class="igrain" id="igrain"></canvas>
+      <div class="ivignette"></div>
+    </div>
+
+    <div class="ishade"></div>
+
+    <!-- 界面 -->
+    <div class="iui">
+      <div class="icopy" id="icopy">
+        <div class="ieyebrow">Ch.00 — 潮汐之后</div>
+        <h1>方舟市场</h1>
+        <p class="ilede">
+          太阳沉了一半，海面却再没有退过。<br />
+          那座船停在礁岸之外四十年，没人说得清它是从海底浮上来的，还是从天上掉下来的。它偶尔发出声音——像<em>一整座城市</em>在慢慢散架。
+        </p>
+        <div class="icta">
+          <a class="ibtn" href="#hero"><span class="idot"></span><span>进入船舱</span></a>
+        </div>
+      </div>
+
+      <div class="ihud">
+        <span>潮汐日 <b>107</b></span><span class="irule"></span>
+        <span>信号强度 <b>39%</b> <span class="iwarn">／不稳定</span></span><span class="irule"></span>
+        <span>坐标 <b>N 12°— E 109°</b></span>
+      </div>
+
+      <div class="iscrollhint">
+        <span>Scroll</span>
+        <span class="ibar"></span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<style>
+/* ===== 首屏：复刻规格（命名空间 i*，避免与站内样式冲突） ===== */
+.istage{position:relative;height:165vh;background:#05080a;padding:0;margin:0}
+.ihero{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#05080a;isolation:isolate}
+.ilayer{position:absolute;inset:-2%;will-change:transform;transform:translate3d(0,0,0)}
+.ilayer img{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;pointer-events:none;user-select:none}
+.ilayer--far img{object-position:center 47%}
+.only-port{display:none !important}
+.ilayer--mid{inset:auto 0 -6% 0;height:62%;opacity:.85}
+.ilayer--mid img{object-position:center bottom}
+.ilayer--near{inset:auto 0 -8% 0;height:104%}
+.ilayer--near img{object-position:center bottom}
+
+.ismoke{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.iplume{position:absolute;transform:translate(-50%,-100%);transform-origin:50% 100%;animation:isway var(--sway,14s) ease-in-out infinite}
+.iplume img{position:absolute;bottom:-6%;left:50%;height:auto;transform:translate(-50%,0) scale(.7);opacity:0;pointer-events:none;
+  mix-blend-mode:screen;filter:blur(.7px);animation:iwisp var(--dur,8s) linear infinite;animation-delay:var(--delay,0s)}
+.iplume img:nth-child(1){width:210%}
+.iplume img:nth-child(2){width:140%;opacity:0;animation-duration:calc(var(--dur,8s) * 1.5);animation-delay:calc(var(--delay,0s) - 2.4s)}
+@keyframes iwisp{
+  0%{opacity:0;transform:translate(-50%,4%) scale(.62) rotate(-1deg)}
+  16%{opacity:.40}
+  58%{opacity:.26;transform:translate(-50%,-34%) scale(.95) rotate(1deg)}
+  100%{opacity:0;transform:translate(-50%,-72%) scale(1.25) rotate(2deg)}
+}
+@keyframes isway{
+  0%,100%{transform:translate(-50%,-100%) translateX(-4%)}
+  50%{transform:translate(-50%,-100%) translateX(6%)}
+}
+
+.ihalftone{position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(18,22,26,.65) 1px, transparent 1.35px);
+  background-size:4px 4px;mix-blend-mode:multiply;opacity:.12;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 28%,#000 74%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 28%,#000 74%,transparent 100%)}
+
+.ibirds{position:absolute;inset:0;pointer-events:none}
+.ibird{position:absolute;left:0;opacity:0;filter:blur(.3px);animation:ifly var(--dur,30s) linear infinite;animation-delay:var(--delay,0s);will-change:transform,opacity}
+.ibird svg{display:block;width:100%;height:auto;animation:iflap 1.15s ease-in-out infinite;transform-origin:50% 55%}
+.ibird svg path{fill:currentColor}
+.ibird--a{top:10.5%;width:26px;color:#090c0d}
+.ibird--b{top:16.5%;width:16px;color:#0b0f10}
+@keyframes ifly{
+  0%{transform:translate3d(-14vw,2.4vh,0);opacity:0}
+  5%{opacity:.82}
+  26%{transform:translate3d(26vw,-1.8vh,0)}
+  50%{transform:translate3d(54vw,1.6vh,0);opacity:.66}
+  80%{transform:translate3d(92vw,-2.4vh,0);opacity:.5}
+  88%{opacity:0}
+  100%{transform:translate3d(120vw,0,0);opacity:0}
+}
+@keyframes iflap{0%,100%{transform:scaleY(1) rotate(-2deg)}50%{transform:scaleY(.62) rotate(3deg)}}
+
+.iatmos{position:absolute;inset:0;pointer-events:none}
+.ifog{position:absolute;left:-30%;width:160%;height:34%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(150,168,158,.20),rgba(120,140,132,.07) 45%,transparent 72%);
+  filter:blur(18px);mix-blend-mode:screen}
+.ifog--1{bottom:24%;animation:idrift 46s linear infinite}
+.ifog--2{bottom:38%;height:26%;opacity:.6;animation:idrift 68s linear infinite reverse}
+@keyframes idrift{0%{transform:translate3d(-6%,0,0)}50%{transform:translate3d(6%,-1.5%,0)}100%{transform:translate3d(-6%,0,0)}}
+.isun-glow{position:absolute;left:6%;top:38%;width:46vw;height:46vw;
+  background:radial-gradient(circle,rgba(217,112,47,.30),rgba(184,86,44,.12) 38%,transparent 66%);
+  filter:blur(26px);mix-blend-mode:screen;animation:ibreathe 9s ease-in-out infinite}
+@keyframes ibreathe{0%,100%{opacity:.72}50%{opacity:1}}
+.igrain{position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;background-repeat:repeat;background-size:160px 160px}
+.iscanlines{position:absolute;inset:0;opacity:.16;mix-blend-mode:multiply;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.55) 0px,rgba(0,0,0,.55) 1px,transparent 1px,transparent 3px)}
+.ivignette{position:absolute;inset:0;
+  background:radial-gradient(ellipse 78% 74% at 50% 46%,transparent 40%,rgba(3,6,7,.62) 82%,rgba(3,6,7,.94) 100%),
+             linear-gradient(to bottom,rgba(4,7,8,.72),transparent 22%,transparent 62%,rgba(3,5,6,.86))}
+.ileak{position:absolute;inset:0;background:linear-gradient(105deg,rgba(217,112,47,.10),transparent 38%);mix-blend-mode:screen;opacity:.7}
+.ishade{position:absolute;inset:0;z-index:29;pointer-events:none;
+  background:radial-gradient(ellipse 104% 82% at -6% 102%,rgba(3,6,7,.88),rgba(3,6,7,.44) 42%,transparent 72%),
+             linear-gradient(to top,rgba(3,5,6,.46),transparent 42%)}
+
+.iui{position:absolute;inset:0;z-index:30;pointer-events:none}
+.iui a,.iui button{pointer-events:auto}
+.icopy{position:absolute;left:clamp(20px,4.2vw,64px);bottom:clamp(64px,12vh,132px);max-width:min(560px,52vw);z-index:32;will-change:transform,opacity}
+.ieyebrow{display:flex;align-items:center;gap:12px;font-family:"Oswald",sans-serif;font-weight:300;font-size:11px;
+  letter-spacing:.36em;color:rgba(212,205,188,.72);text-transform:uppercase;margin-bottom:18px;text-shadow:0 1px 10px rgba(3,6,7,.9)}
+.ieyebrow::before{content:"";display:block;width:34px;height:1px;flex:0 0 34px;background:linear-gradient(to right,rgba(162,65,42,.9),rgba(162,65,42,0))}
+.ihero h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(50px,10.6vw,124px);line-height:1.12;
+  letter-spacing:.04em;color:#efe9da;text-shadow:0 0 60px rgba(0,0,0,.8),0 2px 0 rgba(0,0,0,.35);margin-left:-.04em}
+.ilede{margin-top:26px;max-width:40ch;font-size:clamp(12.5px,1.05vw,15px);line-height:2.05;
+  color:rgba(200,198,186,.72);font-weight:300;letter-spacing:.04em;text-shadow:0 1px 14px rgba(3,6,7,.9)}
+.ilede em{font-style:normal;color:#d9c8b3}
+.icta{display:flex;align-items:center;gap:14px;margin-top:34px;flex-wrap:wrap}
+.ibtn{position:relative;display:inline-flex;align-items:center;gap:12px;padding:14px 30px;border:1px solid rgba(214,208,190,.28);
+  background:rgba(9,13,14,.22);backdrop-filter:blur(2px);color:#e6e0d1;font-size:12.5px;letter-spacing:.26em;
+  text-decoration:none;cursor:pointer;overflow:hidden;transition:border-color .4s,color .4s,background .4s}
+.ibtn span{position:relative;z-index:2}
+.ibtn::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(162,65,42,.88),rgba(110,42,28,.88));
+  transform:translateX(-101%);transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+.ibtn:hover{border-color:rgba(217,112,47,.7);color:#fff}
+.ibtn:hover::after{transform:translateX(0)}
+.idot{width:5px;height:5px;background:#d9702f;border-radius:50%;box-shadow:0 0 10px #d9702f;z-index:2}
+
+.ihud{position:absolute;right:clamp(20px,4.2vw,64px);bottom:clamp(64px,12vh,132px);text-align:right;z-index:31;
+  font-family:"Oswald",sans-serif;font-weight:300;letter-spacing:.3em;font-size:10.5px;line-height:2.4;color:rgba(190,188,175,.42)}
+.ihud b{color:rgba(226,220,204,.78);font-weight:400}
+.ihud .irule{display:block;height:1px;width:68px;margin:11px 0 11px auto;background:linear-gradient(to left,rgba(214,208,190,.34),transparent)}
+.ihud .iwarn{color:rgba(206,110,60,.8)}
+
+.iscrollhint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:31;
+  font-family:"Oswald",sans-serif;font-size:9.5px;letter-spacing:.42em;color:rgba(190,188,175,.45);text-transform:uppercase}
+.iscrollhint .ibar{width:1px;height:46px;background:rgba(214,208,190,.16);position:relative;overflow:hidden}
+.iscrollhint .ibar::after{content:"";position:absolute;top:-46px;left:0;width:1px;height:46px;
+  background:linear-gradient(to bottom,transparent,rgba(217,112,47,.95));animation:ifall 2.6s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes ifall{0%{top:-46px}70%,100%{top:46px}}
+
+@media (max-width:820px){
+  .istage{height:150vh}
+  .icopy{max-width:none;right:clamp(20px,5vw,40px);bottom:clamp(88px,15vh,132px)}
+  .ihud{display:none}
+  .ilayer--near{height:96%}
+  .only-land{display:none !important}
+  .only-port{display:block !important}
+  .ilayer--far img{object-position:center 46%}
+  .ihero h1{letter-spacing:.02em}
+  .ibird--a{top:7%;width:20px}
+  .ibird--b{top:12%;width:13px}
+}
+</style>
+
+<script>
+(function () {
+  var stage  = document.getElementById('top');
+  var copy   = document.getElementById('icopy');
+  var layers = Array.prototype.slice.call(document.querySelectorAll('.ilayer'));
+  if (!stage || !layers.length) return;
+
+  var vh = window.innerHeight;
+  var pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  var progress = 0;
+
+  function readScroll() {
+    var rect = stage.getBoundingClientRect();
+    var range = rect.height - vh;
+    progress = range > 0 ? Math.min(1, Math.max(0, -rect.top / range)) : 0;
+  }
+
+  window.addEventListener('mousemove', function (e) {
+    pointer.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+    pointer.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    var t = e.touches[0]; if (!t) return;
+    pointer.tx = (t.clientX / window.innerWidth - 0.5) * 2;
+    pointer.ty = (t.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+
+  function render() {
+    pointer.x += (pointer.tx - pointer.x) * 0.055;
+    pointer.y += (pointer.ty - pointer.y) * 0.055;
+    var ease = progress * progress * (3 - 2 * progress);
+
+    layers.forEach(function (l) {
+      var d = parseFloat(l.dataset.depth) || 0.2;
+      var s = parseFloat(l.dataset.scroll) || 0.2;
+      var z = parseFloat(l.dataset.zoom) || 0.08;
+      var mx = pointer.x * d * -28;
+      var my = pointer.y * d * -18;
+      var scrollY = ease * s * vh * -0.55;
+      l.style.transform = 'translate3d(' + mx.toFixed(2) + 'px,' + (my + scrollY).toFixed(2) + 'px,0) scale(' + (1 + ease * z).toFixed(4) + ')';
+    });
+
+    if (copy) {
+      copy.style.transform = 'translate3d(0,' + (-ease * 70).toFixed(1) + 'px,0)';
+      copy.style.opacity = Math.max(0, 1 - ease * 1.55).toFixed(3);
+    }
+    requestAnimationFrame(render);
+  }
+
+  window.addEventListener('scroll', readScroll, { passive: true });
+  window.addEventListener('resize', function () { vh = window.innerHeight; readScroll(); layoutSmoke(); });
+  readScroll();
+  requestAnimationFrame(render);
+
+  /* ===== 烟囱烟雾 ===== */
+  var SMOKE = {
+    land: [
+      { u: 0.6881, v: 0.0519, w: 2.2, dur: 9.0 },
+      { u: 0.7346, v: 0.1300, w: 1.7, dur: 8.0 },
+      { u: 0.7700, v: 0.1335, w: 1.9, dur: 10.0 },
+      { u: 0.8168, v: 0.1610, w: 2.0, dur: 8.5 },
+      { u: 0.8356, v: 0.1930, w: 1.6, dur: 9.5 },
+      { u: 0.6696, v: 0.1735, w: 1.1, dur: 11.0 }
+    ],
+    port: [
+      { u: 0.6860, v: 0.2236, w: 3.0, dur: 9.0 },
+      { u: 0.7190, v: 0.2465, w: 2.0, dur: 8.5 },
+      { u: 0.7530, v: 0.2150, w: 2.6, dur: 10.0 },
+      { u: 0.8090, v: 0.2406, w: 2.4, dur: 9.0 },
+      { u: 0.6494, v: 0.2619, w: 1.6, dur: 11.0 }
+    ]
+  };
+  var SMOKE_TEX = 'intro/smoke.png';
+  var smokeBox = document.getElementById('ismoke');
+  var farLayer = document.querySelector('.ilayer--far');
+  var plumes = [];
+  var smokeMode = null;
+
+  function isPortrait() { return window.matchMedia('(max-width: 820px)').matches; }
+
+  function buildSmoke(mode) {
+    smokeBox.innerHTML = '';
+    plumes = [];
+    SMOKE[mode].forEach(function (src) {
+      var p = document.createElement('div');
+      p.className = 'iplume';
+      p.style.setProperty('--sway', (14 + Math.random() * 10).toFixed(1) + 's');
+      p.style.setProperty('--dur', (5.5 + Math.random() * 2.5).toFixed(2) + 's');
+      p.style.setProperty('--delay', (-Math.random() * 3).toFixed(2) + 's');
+      for (var k = 0; k < 2; k++) {
+        var im = document.createElement('img');
+        im.src = SMOKE_TEX; im.alt = '';
+        p.appendChild(im);
+      }
+      p._src = src;
+      smokeBox.appendChild(p);
+      plumes.push(p);
+    });
+    smokeMode = mode;
+  }
+
+  function layoutSmoke() {
+    var port = isPortrait();
+    if (smokeMode !== (port ? 'port' : 'land')) buildSmoke(port ? 'port' : 'land');
+    var W = farLayer.clientWidth, H = farLayer.clientHeight;
+    if (!W || !H) return;
+    var natW = port ? 1254 : 2048, natH = port ? 1881 : 1152;
+    var posY = port ? 0.50 : 0.47;
+    var ar = natW / natH;
+    var dw, dh, dx, dy;
+    if (W / H > ar) { dw = W; dh = W / ar; dx = 0; dy = (H - dh) * posY; }
+    else { dh = H; dw = H * ar; dy = 0; dx = (W - dw) * 0.5; }
+    plumes.forEach(function (p) {
+      var s = p._src;
+      p.style.left  = (dx + s.u * dw).toFixed(1) + 'px';
+      p.style.top   = (dy + s.v * dh).toFixed(1) + 'px';
+      p.style.width = (s.w / 100 * dw).toFixed(1) + 'px';
+      p.style.height = Math.round(Math.min(320, Math.max(110, (dy + s.v * dh) * 0.95))) + 'px';
+    });
+  }
+
+  layoutSmoke();
+  window.addEventListener('load', layoutSmoke);
+  if (window.ResizeObserver) new ResizeObserver(layoutSmoke).observe(farLayer);
+
+  /* ===== 颗粒 ===== */
+  var cvs = document.getElementById('igrain');
+  function paintGrain() {
+    var size = 160;
+    cvs.width = size; cvs.height = size;
+    var ctx = cvs.getContext('2d');
+    var img = ctx.createImageData(size, size);
+    for (var i = 0; i < img.data.length; i += 4) {
+      var v = 90 + Math.random() * 150;
+      img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  if (cvs) { paintGrain(); setInterval(paintGrain, 2600); }
+})();
+</script>
+
+
+<!-- 首屏 -->
+<header class="hero" id="hero">
+  <div class="bgshot"></div>
+  <div class="veil"></div>
+  <div class="inner">
+    <div>
+      <div class="kicker">Ark Trader · 第七区 · 摊位 D-07</div>
+      <p class="lede">
+        你花光了全部积蓄，买下第七区走廊尽头的一个摊位。上面是拾荒队从废土带回来的旧世界，
+        下面是船底辐射水拍打舱壁的声音。<b>买进，卖出，撑过每一天。</b>
+      </p>
+      <ul class="chips">
+        <li>单机</li><li>像素</li><li>经营模拟</li><li>Windows</li><li>免安装</li>
+      </ul>
+      <div class="cta">
+        <a class="btn" href="#dl">下载游戏 <small>v1.0 · 376 KB</small></a>
+        <a class="btn ghost" href="#spec">查看配置要求</a>
+      </div>
+    </div>
+    <figure class="cameo">
+      <div class="glow"></div>
+      <img src="img/portrait.png" alt="张医师">
+      <figcaption>「初次见面，<b>老板</b>。」</figcaption>
+    </figure>
+  </div>
+  <div class="scrollhint">SCROLL</div>
+</header>
+
+<!-- 世界观 -->
+<section id="world">
+  <div class="inner">
+    <div class="sechead rv">
+      <div class="k">The Ark</div>
+      <h2>世界</h2>
+      <div class="r"></div>
+      <p>核战之后，人类把剩下的城市搬上了一条巨船。几十年过去，船停在浪小的水域里，再没人记得岸上长什么样。</p>
+    </div>
+    <div class="world">
+      <div class="rows rv">
+        <div class="row">
+          <div class="t">方舟</div>
+          <div class="d">人类的最后一艘船。<b>没有陆地，没有退路</b>，只有层层叠叠的舱室和一条永远在往下渗的走廊。</div>
+        </div>
+        <div class="row">
+          <div class="t">手环</div>
+          <div class="d">身份、积分、通知，全在手腕上。<b>丢了不补</b>——委员会的原话。</div>
+        </div>
+        <div class="row">
+          <div class="t">能量膏</div>
+          <div class="d">蟑螂养殖场磨出来的黑色糊状物。方舟的主食，<b>管饱，不管味道</b>。</div>
+        </div>
+        <div class="row">
+          <div class="t">拾荒队</div>
+          <div class="d">隔一阵子登陆一次，带回罐头、药品、瓶装水，还有能把人打死的东西。</div>
+        </div>
+      </div>
+      <figure class="rv">
+        <div class="quote">
+          「这条街上就你还开着门。这把枪跟着我三年了，你给个价。」
+          <span class="who">—— 苏师傅 · 拾荒队 · 军械</span>
+        </div>
+        <div class="quote" style="margin-top:16px;border-left-color:var(--gold)">
+          委员会不受理任何有关<em>「价格公道」</em>的申诉。
+          <span class="who">—— 个体经营许可 · 第四条</span>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 玩法 -->
+<section id="play" style="background:linear-gradient(180deg,transparent,rgba(23,18,13,.55),transparent)">
+  <div class="inner">
+    <div class="sechead rv">
+      <div class="k">How It Plays</div>
+      <h2>玩法</h2>
+      <div class="r"></div>
+      <p>没有战斗，没有跑图。你只有一张柜台、一本账，和一屋子等着跟你讲价的人。</p>
+    </div>
+    <div class="cards">
+      <article class="card rv">
+        <span class="num">01</span>
+        <h3>你出价</h3>
+        <p>每样货都有<b>劣质价</b>和<b>优质价</b>。按哪个价出，对方当场不吭声——账记在心里，记到下一次来。</p>
+        <span class="tag">两档报价 · 当场不评价</span>
+      </article>
+      <article class="card rv">
+        <span class="num">02</span>
+        <h3>好感</h3>
+        <p>让利，他会再来；坑人，他就不来了。<b>人被坑狠了会永久拉黑</b>，而且走之前还会把你的名声带走一点。</p>
+        <span class="tag">七位常客 · 拉黑不可逆</span>
+      </article>
+      <article class="card rv">
+        <span class="num">03</span>
+        <h3>房租</h3>
+        <p>每七天交一次，首期 10 积分，<b>此后每周翻倍</b>。第三周你会觉得还行，第五周你会开始卖不该卖的东西。</p>
+        <span class="tag">10 → 20 → 40 → 80 → 160 …</span>
+      </article>
+      <article class="card rv">
+        <span class="num">04</span>
+        <h3>三条命</h3>
+        <p>能量、水分、辐射。<b>药能压辐射，但药要钱，钱要货，货要人肯卖给你。</b>这三件事永远凑不齐。</p>
+        <span class="tag">一天不吃不喝，就少一天</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 截图 -->
+<section id="shots">
+  <div class="inner">
+    <div class="sechead rv">
+      <div class="k">Screens</div>
+      <h2>画面</h2>
+      <div class="r"></div>
+      <p>320×180 的场景，放大成马赛克格子；人物和 UI 叠在上面。故意做得糙，因为这条街本来就糙。</p>
+    </div>
+    <div class="shots">
+      <figure class="shot wide rv" data-src="img/day.png">
+        <img src="img/day.png" alt="交易界面">
+        <figcaption>柜台视角 · 左侧报价，右侧来客，下方字幕</figcaption>
+      </figure>
+      <figure class="shot rv" data-src="img/menu.png">
+        <img src="img/menu.png" alt="主菜单">
+        <figcaption>主菜单</figcaption>
+      </figure>
+      <figure class="shot rv" data-src="img/ach.png">
+        <img src="img/ach.png" alt="成就">
+        <figcaption>成就 · 永不解锁的东西</figcaption>
+      </figure>
+      <figure class="shot rv" data-src="img/hist.png">
+        <img src="img/hist.png" alt="历史记录">
+        <figcaption>历史记录 · 你死过几次</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 配置 -->
+<section id="spec">
+  <div class="inner">
+    <div class="sechead rv">
+      <div class="k">Requirements</div>
+      <h2>配置要求</h2>
+      <div class="r"></div>
+    </div>
+    <table class="spec rv">
+      <tr><th>系统</th><td>Windows 10 / 11（64 位）</td></tr>
+      <tr><th>运行</th><td>任意现代浏览器内核（Edge / Chrome），启动器会自动调用</td></tr>
+      <tr><th>输入</th><td>键盘 + 鼠标</td></tr>
+      <tr><th>容量</th><td><b>约 400 KB</b>（不含存档）</td></tr>
+      <tr><th>安装</th><td>免安装。解压后双击 <b>方舟市场.exe</b> 即玩</td></tr>
+      <tr><th>存档</th><td>自动存档；另有成就与近 10 次结算记录</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 下载 -->
+<section id="dl">
+  <div class="inner">
+    <div class="dl rv">
+      <div class="top">
+        <div>
+          <h3>下载 · 方舟市场</h3>
+          <div class="file">压缩包内含 <code>方舟市场.exe</code> 与 <code>game\index.html</code></div>
+        </div>
+        <a class="btn" href="../../download/ark-market-v1.0.zip" download>下载 Windows 版 <small>376 KB</small></a>
+      </div>
+      <ul class="meta">
+        <li>版本<b>v1.0</b></li>
+        <li>更新<b>2026.12.13</b></li>
+        <li>大小<b>376 KB</b></li>
+        <li>平台<b>Windows 64 位</b></li>
+        <li>语言<b>简体中文</b></li>
+      </ul>
+      <div class="note">
+        <b>关于「Windows 已保护你的电脑」</b>：本作没有购买代码签名证书，首次运行可能被 SmartScreen 拦一下。
+        点「更多信息」→「仍要运行」即可。杀毒软件对未签名的小体积 exe 也常误报，属正常现象。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 更新日志 -->
+<section id="log">
+  <div class="inner">
+    <div class="sechead rv">
+      <div class="k">Changelog</div>
+      <h2>更新日志</h2>
+      <div class="r"></div>
+    </div>
+    <div class="log">
+      <div class="entry rv">
+        <div class="v">v1.0<small>2026.12.13</small></div>
+        <ul>
+          <li>首个完整版本：七位常客、两档报价、好感与拉黑</li>
+          <li>房租每周翻倍、抵押、欠租沉船</li>
+          <li>能量 / 水分 / 辐射三条命，四种死法</li>
+          <li>成就、历史记录、自动存档</li>
+          <li>张医师入场演出</li>
+        </ul>
+      </div>
+      <div class="entry rv">
+        <div class="v">v0.9<small>2026.12.10</small></div>
+        <ul>
+          <li>打烊流程：卷帘门、夜间整理、空格睡觉</li>
+          <li>马赛克渲染管线定稿，场景改为过道对窗</li>
+        </ul>
+      </div>
+      <div class="entry rv">
+        <div class="v">v0.8<small>2026.12.05</small></div>
+        <ul>
+          <li>柜台视角重构：去掉货架，避免「我是客人」的错觉</li>
+          <li>交易面板移到左侧，下方只留字幕</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="inner">
+    <div>
+      <b>方舟市场</b> · 一个练习作品。代码、美术、音效均为自制，非商业用途。<br>
+      与世界上的任何组织、事件无关；游戏中出现的「委员会」纯属虚构。
+    </div>
+    <div style="text-align:right">
+      24 × 7 × 你还能撑几天<br>
+      <span style="color:var(--dim2)">© 2026 Ark Trader</span>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<div class="lb" id="lb"><img alt=""></div>
+
+<script>
+(function(){
+  var nav=document.getElementById('nav');
+
+  // 开场视差
+  var stage=document.getElementById('stage'), opening=document.querySelector('.opening');
+  var ticking=false;
+  function parallax(){
+    ticking=false;
+    if(!stage||!opening) return;
+    var total=opening.offsetHeight-window.innerHeight;
+    var y=-opening.getBoundingClientRect().top;
+    var p=total>0?Math.min(1,Math.max(0,y/total)):0;
+    stage.style.setProperty('--p',p.toFixed(4));
+  }
+  function requestTick(){
+    if(!ticking){ ticking=true; requestAnimationFrame(parallax); }
+  }
+
+  var onScroll=function(){
+    if(window.scrollY>40) nav.classList.add('on'); else nav.classList.remove('on');
+    requestTick();
+  };
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',requestTick);
+  onScroll(); parallax();
+
+  // 进场动画
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  },{threshold:.14,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.rv, .sechead, .row, .card, .shot, .entry, .dlbox, .hero .inner > div').forEach(function(el,i){
+    if(!el.classList.contains('rv')) el.classList.add('rv');
+    el.style.transitionDelay=(Math.min(i%4,3)*70)+'ms';
+    io.observe(el);
+  });
+
+  // 灯箱
+  var lb=document.getElementById('lb'), lbimg=lb.querySelector('img');
+  document.querySelectorAll('.shot').forEach(function(s){
+    s.addEventListener('click',function(){
+      lbimg.src=s.getAttribute('data-src')||s.querySelector('img').src;
+      lb.classList.add('on');
+    });
+  });
+  lb.addEventListener('click',function(){ lb.classList.remove('on'); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') lb.classList.remove('on'); });
+})();
+</script>
+</body>
+</html>

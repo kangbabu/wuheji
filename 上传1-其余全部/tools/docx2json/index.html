@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文档转题库 · 乌合集</title>
+<meta name="description" content="把 Word（.docx）里的选择题转成期末周能直接导入的 JSON。全部在浏览器里跑，文件不上传。">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="icon" href="../../icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#0d0b0a; --ink:#ece5da; --dim:rgba(236,229,218,.5);
+    --line:rgba(236,229,218,.12); --gold:#c98a4b; --card:#121010;
+    --ok:#5cbf8a; --warn:#e0a33e; --bad:#d4695e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  header{padding:38px 0 26px}
+  .wrap{width:min(1080px,92vw);margin:0 auto}
+  .back{font-size:12px;letter-spacing:.14em;color:var(--dim);text-decoration:none}
+  .back:hover{color:var(--ink)}
+  h1{font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-weight:400;
+     font-size:clamp(30px,4.4vw,46px);margin:16px 0 10px;letter-spacing:.02em}
+  .sub{color:var(--dim);font-size:13.5px;line-height:1.8;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;margin-bottom:18px}
+  .row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
+  label{font-size:12px;letter-spacing:.1em;color:var(--dim);display:block}
+  input[type=text]{margin-top:8px;background:#0a0908;border:1px solid var(--line);border-radius:8px;
+    color:var(--ink);padding:9px 12px;font-size:14px;width:220px;outline:none}
+  input[type=text]:focus{border-color:rgba(201,138,75,.55)}
+  .colors{display:flex;gap:8px;margin-top:8px}
+  .chip{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+  .chip[aria-pressed=true]{border-color:var(--ink);transform:scale(1.06)}
+  .drop{border:1px dashed rgba(236,229,218,.22);border-radius:12px;padding:26px 20px;text-align:center;
+    transition:.2s;background:rgba(255,255,255,.012)}
+  .drop.over{border-color:var(--gold);background:rgba(201,138,75,.07)}
+  .drop p{margin:6px 0;font-size:13.5px;color:var(--dim)}
+  .drop .big{font-size:15px;color:var(--ink)}
+  .hint{font-size:12px;opacity:.75;letter-spacing:.02em}
+  button{font:inherit;font-size:13px;cursor:pointer;border-radius:8px;
+    border:1px solid var(--line);background:#191512;color:var(--ink);padding:8px 14px;transition:.15s}
+  button:hover{border-color:rgba(201,138,75,.5);background:#1d1814}
+  button.primary{background:linear-gradient(180deg,#d09454,#c07f3f);color:#20160c;border:0;font-weight:600}
+  button.primary:hover{filter:brightness(1.06)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  a{color:var(--gold)}
+  .status{margin-top:14px;font-size:13px;line-height:1.7;color:var(--dim);min-height:20px}
+  .status b{color:var(--ink);font-weight:600}
+  .status .err{color:var(--bad)}
+  .status .ok{color:var(--ok)}
+  .status .warn{color:var(--warn)}
+  .bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;
+    padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .bar .stat{font-size:12.5px;color:var(--dim);letter-spacing:.04em;margin-right:auto}
+  .bar .stat b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-weight:400;font-size:11px;letter-spacing:.14em;color:var(--dim);
+    padding:0 10px 10px;white-space:nowrap}
+  td{padding:10px;border-top:1px solid var(--line);vertical-align:top}
+  td.n{color:var(--dim);font-variant-numeric:tabular-nums;width:38px}
+  .cell{outline:none;line-height:1.7;min-height:22px;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+  .cell:hover{background:rgba(255,255,255,.03)}
+  .cell:focus{background:rgba(201,138,75,.08);box-shadow:0 0 0 1px rgba(201,138,75,.35)}
+  .opts{color:var(--dim);font-size:12.5px;line-height:1.65}
+  select{background:#0a0908;border:1px solid var(--line);color:var(--ink);border-radius:6px;
+    padding:5px 8px;font:inherit;font-size:13px}
+  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;margin-left:6px;letter-spacing:.06em}
+  .tag.ok{color:var(--ok);background:rgba(92,191,138,.1)}
+  .tag.warn{color:var(--warn);background:rgba(224,163,62,.12)}
+  .tag.bad{color:var(--bad);background:rgba(212,105,94,.12)}
+  .del{font-size:12px;color:var(--dim);background:none;border:0;padding:2px;cursor:pointer}
+  .del:hover{color:var(--bad)}
+  details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  summary{cursor:pointer;font-size:12.5px;color:var(--dim);letter-spacing:.1em}
+  pre{background:#080706;border:1px solid var(--line);border-radius:10px;padding:14px;
+    overflow:auto;max-height:340px;font-size:12px;line-height:1.6;color:#cfc6b8;margin:12px 0 0}
+  footer{padding:30px 0 60px;color:var(--dim);font-size:12px;line-height:1.9;letter-spacing:.04em}
+  @media(max-width:720px){
+    td.opts,td.exp{display:none}
+    table{font-size:13px}
+    input[type=text]{width:100%}
+    .row{gap:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../">← 乌合集</a>
+    <h1>文档转题库</h1>
+    <p class="sub">把 Word 里的选择题转成期末周能直接导入的 JSON。<br>
+      全部在你的浏览器里跑，文件不会上传到任何地方。</p>
+  </header>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <label for="subjName">学科名</label>
+        <input type="text" id="subjName" value="高等数学" maxlength="12">
+      </div>
+      <div>
+        <label>学科颜色</label>
+        <div class="colors" id="colors"></div>
+      </div>
+    </div>
+
+    <div class="drop" id="drop">
+      <p class="big">把 .docx 拖到这里</p>
+      <p>或者 <button id="pick">选一个文件</button>　<span class="hint">也吃 .txt / .md</span></p>
+      <p class="hint">格式：1. 题干　/　A. 选项　/　答案：B　/　解析：…</p>
+      <p style="margin-top:14px">
+        <button id="sample">载入示例</button>
+        <a href="模板.docx" download style="margin-left:14px;font-size:13px">下载 Word 模板</a>
+      </p>
+    </div>
+    <input type="file" id="file" accept=".docx,.txt,.md,text/plain" hidden>
+    <div class="status" id="status">等待文件…</div>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <div class="bar">
+      <div class="stat" id="stat"></div>
+      <button id="clear">清空</button>
+      <button id="copy">复制 JSON</button>
+      <button class="primary" id="export">导出 JSON</button>
+    </div>
+    <table>
+      <thead>
+        <tr><th></th><th>题干</th><th class="opts">选项</th><th>答案</th><th class="exp">解析</th><th></th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <details>
+      <summary>预览 JSON</summary>
+      <pre id="json"></pre>
+    </details>
+  </section>
+
+  <footer>
+    导出的文件在期末周里这样用：<b>题库管理 → 数据 → 导入题库</b>，选刚下载的 json 即可。<br>
+    同一份文档重复导入不会产生重复题目 —— 题目的 id 由内容计算，重复的会覆盖。<br>
+    期末周只支持单选题；多选会被标黄，默认取第一个字母。
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PALETTE = {amber:"#F5B900", rose:"#E96A8D", sky:"#5AA7E8", mint:"#35B79A", violet:"#9B7BE8", ink:"#2A2A2A"};
+  var LETTERS = "ABCDEFGH";
+  var state = { color:"amber", questions:[] };
+
+  // ---------- 颜色选择 ----------
+  var colorsEl = document.getElementById("colors");
+  Object.keys(PALETTE).forEach(function(k){
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button";
+    b.style.background = PALETTE[k];
+    b.title = k;
+    b.setAttribute("aria-pressed", k === state.color ? "true" : "false");
+    b.onclick = function(){
+      state.color = k;
+      Array.prototype.forEach.call(colorsEl.children, function(c){
+        c.setAttribute("aria-pressed", c === b ? "true" : "false");
+      });
+    };
+    colorsEl.appendChild(b);
+  });
+
+  // ---------- 工具 ----------
+  function text(el){ return el ? el.textContent : ""; }
+
+  function normalize(s){
+    return String(s || "")
+      .replace(/\u3000/g, " ")
+      .replace(/[\uFF01-\uFF5E]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/\u2022/g, "·")
+      .replace(/\r/g, "")
+      .trim();
+  }
+
+  // FNV-1a 32bit -> base36，用于稳定 id（重复导入会覆盖而不是新增）
+  function hash(str){
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0;
+    }
+    return h.toString(36);
+  }
+
+  // ---------- docx 读取（zip + xml，无依赖） ----------
+  function u16(d, o){ return d[o] | (d[o+1] << 8); }
+  function u32(d, o){ return (d[o] | (d[o+1] << 8) | (d[o+2] << 16) | (d[o+3] << 24)) >>> 0; }
+
+  function findEOCD(d){
+    for (var i = d.length - 22; i >= 0 && i > d.length - 66000; i--){
+      if (d[i] === 0x50 && d[i+1] === 0x4b && d[i+2] === 0x05 && d[i+3] === 0x06) return i;
+    }
+    return -1;
+  }
+
+  async function inflateRaw(bytes){
+    var ds = new DecompressionStream("deflate-raw");
+    var stream = new Blob([bytes]).stream().pipeThrough(ds);
+    var buf = await new Response(stream).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  async function unzipEntry(arrayBuffer, wanted){
+    var d = new Uint8Array(arrayBuffer);
+    var eocd = findEOCD(d);
+    if (eocd < 0) throw new Error("不是有效的 zip / docx 文件");
+    var count = u16(d, eocd + 10);
+    var cdOff = u32(d, eocd + 16);
+    var p = cdOff;
+    for (var i = 0; i < count; i++){
+      if (u32(d, p) !== 0x02014b50) break;
+      var method = u16(d, p + 10);
+      var compSize = u32(d, p + 20);
+      var nameLen = u16(d, p + 28);
+      var extraLen = u16(d, p + 30);
+      var cmtLen = u16(d, p + 32);
+      var localOff = u32(d, p + 42);
+      var name = new TextDecoder().decode(d.subarray(p + 46, p + 46 + nameLen));
+      if (name === wanted){
+        var lNameLen = u16(d, localOff + 26);
+        var lExtraLen = u16(d, localOff + 28);
+        var start = localOff + 30 + lNameLen + lExtraLen;
+        var comp = d.subarray(start, start + compSize);
+        if (method === 0) return comp;
+        if (method === 8) return await inflateRaw(comp);
+        throw new Error("不支持的压缩方式：" + method);
+      }
+      p += 46 + nameLen + extraLen + cmtLen;
+    }
+    throw new Error("docx 里找不到 word/document.xml");
+  }
+
+  function docxToParagraphs(xmlText){
+    var doc = new DOMParser().parseFromString(xmlText, "application/xml");
+    if (doc.getElementsByTagName("parsererror").length) throw new Error("document.xml 解析失败");
+    var ps = doc.getElementsByTagNameNS("*", "p");
+    var out = [];
+    for (var i = 0; i < ps.length; i++){
+      var ts = ps[i].getElementsByTagNameNS("*", "t");
+      var s = "";
+      for (var j = 0; j < ts.length; j++) s += ts[j].textContent;
+      var brs = ps[i].getElementsByTagNameNS("*", "br").length;
+      if (brs && s) s += "\n";
+      out.push(s);
+    }
+    return out;
+  }
+
+  // ---------- 文本：切成题目 ----------
+  // 注意：normalize 是 1:1 等长映射（全角→半角），只用于"匹配"，
+  // 提取正文一律回原文切片，避免把中文标点改坏。
+  var RE_Q = /^(?:第\s*)?(\d{1,3})\s*(?:题)?\s*[.、)\]:：]\s*(.*)$/;
+  var RE_OPT = /^[（(]?\s*([A-Ha-h])\s*[）)]?\s*[.、):：]\s*(.+)$/;
+  var RE_ANS = /(?:正确答案|答案|answer)\s*[:：]\s*([A-Ha-h]{1,4})/i;
+  var RE_EXP = /(?:答案解析|解析|explanation)\s*[:：]?\s*([\s\S]*)/i;
+  var RE_SPLIT = /\s+(?=[（(]?[A-H][）)]?\s*[.、):：])/g;
+
+  function tailOf(raw, matched){
+    return raw.slice(raw.length - (matched || "").length);
+  }
+
+  function splitInlineOptions(raw){
+    var norm = normalize(raw), idx = [], m;
+    RE_SPLIT.lastIndex = 0;
+    while ((m = RE_SPLIT.exec(norm))) idx.push(m.index + m[0].length);
+    if (!idx.length) return [raw];
+    var out = [], prev = 0;
+    idx.forEach(function(i){ out.push(raw.slice(prev, i)); prev = i; });
+    out.push(raw.slice(prev));
+    return out.filter(function(s){ return s.trim(); });
+  }
+
+  function optionText(part){
+    var n = normalize(part).trim();
+    var m = n.match(RE_OPT);
+    if (!m) return null;
+    var t = part.trim();
+    return t.slice(t.length - m[2].length).trim();
+  }
+
+  function parseLines(lines){
+    var qs = [], cur = null;
+
+    function flush(){
+      if (cur && cur.stem) qs.push(cur);
+      cur = null;
+    }
+
+    lines.forEach(function(rawLine){
+      var raw = String(rawLine || "").replace(/\u3000/g, " ").replace(/\r/g, "").trim();
+      if (!raw) return;
+      var norm = normalize(raw);
+
+      var mq = norm.match(RE_Q);
+      if (mq){
+        flush();
+        cur = { stem: tailOf(raw, mq[2]).trim(), options: [], answer: -1,
+                explanation: "", multi: false, warnings: [] };
+        return;
+      }
+      if (!cur) return;
+
+      var ans = norm.match(RE_ANS);
+      if (ans){
+        var letters = ans[1].toUpperCase();
+        cur.multi = letters.length > 1;
+        cur.answer = LETTERS.indexOf(letters[0]);
+        var restNorm = norm.replace(RE_ANS, "").replace(/[\s,，。;；]/g, "");
+        if (restNorm) cur.warnings.push("答案行还有多余内容");
+        return;
+      }
+
+      var exp = norm.match(RE_EXP);
+      if (exp){
+        var e = tailOf(raw, exp[1]).trim();
+        cur.explanation = (cur.explanation ? cur.explanation + "\n" : "") + e;
+        return;
+      }
+
+      var parts = splitInlineOptions(raw);
+      var texts = parts.map(optionText);
+      if (texts.every(function(t){ return t !== null; }) && cur.options.length < 8){
+        texts.forEach(function(t){ if (cur.options.length < 8) cur.options.push(t); });
+        return;
+      }
+
+      // 普通行：还没选项就并进题干，已经有选项就并进解析
+      if (cur.options.length === 0) cur.stem += (cur.stem ? "\n" : "") + raw;
+      else cur.explanation = (cur.explanation ? cur.explanation + "\n" : "") + raw;
+    });
+
+    flush();
+
+    qs.forEach(function(q){
+      if (q.options.length < 2) q.warnings.push("选项少于 2 个");
+      if (q.answer < 0) q.warnings.push("没找到答案");
+      if (q.answer >= q.options.length && q.answer >= 0) q.warnings.push("答案超出选项范围");
+      if (q.multi) q.warnings.push("多选，已取第一个字母");
+      q.options = q.options.map(function(o){ return o.replace(/\s+$/, ""); });
+    });
+    return qs;
+  }
+
+  // ---------- 渲染 ----------
+  var tbody = document.getElementById("tbody");
+  var resultEl = document.getElementById("result");
+  var statEl = document.getElementById("stat");
+  var statusEl = document.getElementById("status");
+
+  function status(html, cls){
+    statusEl.innerHTML = '<span class="' + (cls || "") + '">' + html + "</span>";
+  }
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+
+  function render(){
+    tbody.innerHTML = "";
+    state.questions.forEach(function(q, i){
+      var tr = document.createElement("tr");
+
+      var tdN = document.createElement("td");
+      tdN.className = "n"; tdN.textContent = i + 1;
+
+      var tdStem = document.createElement("td");
+      tdStem.innerHTML = '<div class="cell" contenteditable="true" data-i="' + i + '" data-f="stem">' + esc(q.stem) + "</div>";
+
+      var tdOpts = document.createElement("td");
+      tdOpts.className = "opts";
+      tdOpts.innerHTML = '<div class="cell" contenteditable="true" data-i="' + i + '" data-f="options">' + esc(q.options.join("\n")) + "</div>";
+
+      var tdAns = document.createElement("td");
+      var sel = document.createElement("select");
+      sel.dataset.i = i;
+      var none = document.createElement("option");
+      none.value = "-1"; none.textContent = "—";
+      sel.appendChild(none);
+      q.options.forEach(function(_, k){
+        var o = document.createElement("option");
+        o.value = String(k);
+        o.textContent = LETTERS[k] + (k === q.answer ? "" : "");
+        sel.appendChild(o);
+      });
+      sel.value = String(q.answer);
+      sel.onchange = function(){ q.answer = parseInt(sel.value, 10); };
+      tdAns.appendChild(sel);
+      if (q.warnings.length){
+        var bad = q.warnings.some(function(w){ return w.indexOf("多选") >= 0; });
+        var tag = document.createElement("span");
+        tag.className = "tag " + (bad ? "warn" : "bad");
+        tag.textContent = bad ? "多选" : "缺项";
+        tag.title = q.warnings.join("；");
+        tdAns.appendChild(tag);
+      }
+
+      var tdExp = document.createElement("td");
+      tdExp.className = "exp";
+      tdExp.innerHTML = '<div class="cell" contenteditable="true" data-i="' + i + '" data-f="explanation" style="color:var(--dim);font-size:12.5px">' + esc(q.explanation) + "</div>";
+
+      var tdDel = document.createElement("td");
+      var del = document.createElement("button");
+      del.className = "del"; del.type = "button"; del.textContent = "删除";
+      del.onclick = function(){ state.questions.splice(i, 1); render(); };
+      tdDel.appendChild(del);
+
+      tr.appendChild(tdN); tr.appendChild(tdStem); tr.appendChild(tdOpts);
+      tr.appendChild(tdAns); tr.appendChild(tdExp); tr.appendChild(tdDel);
+      tbody.appendChild(tr);
+    });
+
+    var n = state.questions.length;
+    var bad = state.questions.filter(function(q){ return q.answer < 0 || q.options.length < 2 || q.answer >= q.options.length; }).length;
+    statEl.innerHTML = "共 <b>" + n + "</b> 题" + (bad ? " · <span style=\"color:var(--warn)\">" + bad + " 题需要修</span>" : " · 全部可导入");
+    resultEl.hidden = n === 0;
+    document.getElementById("export").disabled = n === 0 || bad > 0;
+    document.getElementById("copy").disabled = n === 0;
+    if (n && !state.opened){
+      state.opened = true;
+      var det = resultEl.querySelector("details");
+      if (det) det.open = true;
+    }
+    document.getElementById("json").textContent = n ? JSON.stringify(buildJson(), null, 2) : "";
+  }
+
+  tbody.addEventListener("input", function(e){
+    var el = e.target.closest("[data-f]");
+    if (!el) return;
+    var i = +el.dataset.i, f = el.dataset.f, q = state.questions[i];
+    if (!q) return;
+    if (f === "options") q.options = el.innerText.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+    else q[f] = el.innerText;
+  });
+  tbody.addEventListener("blur", function(e){
+    if (e.target.closest && e.target.closest("[data-f]")) render();
+  }, true);
+
+  // ---------- 导出 ----------
+  function buildJson(){
+    var name = (document.getElementById("subjName").value || "未命名学科").trim();
+    var subjId = "subj-" + hash(name);
+    var now = Date.now();
+    var seen = {};
+    var questions = state.questions.map(function(q, i){
+      var key = name + "|" + q.stem + "|" + q.options.join("|");
+      var id = "q-" + hash(key);
+      if (seen[id]) id = id + "-" + i;
+      seen[id] = 1;
+      return {
+        id: id,
+        subjectId: subjId,
+        stem: q.stem,
+        options: q.options.slice(0, 8),
+        answer: Math.max(0, Math.min(q.answer, q.options.length - 1)),
+        explanation: q.explanation || "",
+        createdAt: now,
+        updatedAt: now
+      };
+    });
+    return {
+      app: "finalweek",
+      version: 1,
+      exportedAt: now,
+      subjects: [{ id: subjId, name: name, color: state.color, order: 0, createdAt: now }],
+      questions: questions,
+      sessions: []
+    };
+  }
+
+  function fileName(){
+    var d = new Date(), p = function(n){ return String(n).padStart(2, "0"); };
+    return "期末周题库-" + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + ".json";
+  }
+
+  document.getElementById("export").onclick = function(){
+    var blob = new Blob([JSON.stringify(buildJson(), null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName();
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    status('已导出 <b>' + fileName() + "</b>（" + state.questions.length + " 题）", "ok");
+  };
+
+  document.getElementById("copy").onclick = function(){
+    var txt = JSON.stringify(buildJson(), null, 2);
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+      .then(function(){ status("JSON 已复制到剪贴板", "ok"); })
+      .catch(function(){
+        var ta = document.createElement("textarea");
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+        status("JSON 已复制", "ok");
+      });
+  };
+
+  document.getElementById("clear").onclick = function(){
+    state.questions = [];
+    render();
+    status("已清空，可以再拖一个文件", "");
+  };
+
+  // ---------- 入口 ----------
+  async function handleFile(f){
+    try{
+      var isDocx = /\.docx$/i.test(f.name);
+      var lines;
+      if (isDocx){
+        status("正在解包 " + f.name + " …");
+        var buf = await f.arrayBuffer();
+        var xmlBytes = await unzipEntry(buf, "word/document.xml");
+        lines = docxToParagraphs(new TextDecoder("utf-8").decode(xmlBytes));
+      } else {
+        lines = (await f.text()).split(/\n/);
+      }
+      state.questions = parseLines(lines);
+      render();
+      if (!state.questions.length){
+        status("没解析出题目。<br>检查一下：每道题以「1.」开头，选项以「A.」开头，答案写成「答案：B」。", "err");
+      } else {
+        var bad = state.questions.filter(function(q){ return q.answer < 0 || q.options.length < 2; }).length;
+        status("解析完成：<b>" + state.questions.length + "</b> 题" + (bad ? "，其中 <b>" + bad + "</b> 题需要手动补" : "，可以导出了"), bad ? "warn" : "ok");
+      }
+    }catch(err){
+      status("读取失败：" + (err && err.message ? err.message : err), "err");
+    }
+  }
+
+  var drop = document.getElementById("drop");
+  var fileInput = document.getElementById("file");
+
+  document.getElementById("pick").onclick = function(){ fileInput.click(); };
+  fileInput.onchange = function(){ if (fileInput.files[0]) handleFile(fileInput.files[0]); };
+
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function(e){
+    var f = e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+
+  var SAMPLE = [
+    "1. 设 $f(x)=x^3-3x$，则 $f'(1)$ 等于（ ）",
+    "A. $-3$", "B. $0$", "C. $3$", "D. $6$",
+    "答案：B",
+    "解析：$f'(x)=3x^2-3$，代入 $x=1$ 得 $f'(1)=0$。",
+    "",
+    "2. 在计算机中，$1\\,\\text{KB}$ 等于（ ）",
+    "A. 1000 B", "B. 1024 B", "C. 1024 bit", "D. 8 B",
+    "答案：B",
+    "解析：$1\\,\\text{KB}=2^{10}\\,\\text{B}=1024\\,\\text{B}$。",
+    "",
+    "3. HTML 中用于创建超链接的标签是（ ）",
+    "A. <p>", "B. <a>", "C. <img>", "D. <link>",
+    "答案：B",
+    "解析：<a> 配合 href 属性创建超链接。"
+  ].join("\n");
+
+  document.getElementById("sample").onclick = function(){
+    state.questions = parseLines(SAMPLE.split("\n"));
+    render();
+    status("已载入示例：<b>" + state.questions.length + "</b> 题", "ok");
+  };
+
+  // 方便直接用链接打开某个文档：?file=相对路径.docx
+  var qp = new URLSearchParams(location.search);
+  if (qp.get("file")){
+    var rel = qp.get("file");
+    status("正在载入 " + rel + " …");
+    fetch(rel).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.blob();
+    }).then(function(b){
+      handleFile(new File([b], rel));
+    }).catch(function(e){
+      status("载入失败：" + e.message + "（本地直接双击打开时无法读取同目录文件，请用本地服务器）", "err");
+    });
+  }
+})();
+</script>
+</body>
+</html>

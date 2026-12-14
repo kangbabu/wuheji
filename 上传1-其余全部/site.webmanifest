@@ -1,0 +1,14 @@
+{
+  "name": "乌合集 · 亢巴布的作品集",
+  "short_name": "乌合集",
+  "description": "一名大学生用来练手的作品集。大多是半成品或者不完善，不涉及商用，想用自取。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#0b0a09",
+  "theme_color": "#0b0a09",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

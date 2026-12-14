@@ -1,0 +1,59 @@
+/* 期末周复刻 · 设计令牌
+   数值全部来自原版 assets/index-BF6VW4IW.css 的 :root，保证观感一致。 */
+
+:root{
+  --bg:#ffd21e;
+  --bg-deep:#f2b900;
+  --ink:#17150f;
+  --ink-soft:#3c372b;
+
+  --muted:rgba(23,21,15,.6);
+  --muted-2:rgba(23,21,15,.42);
+
+  --line:rgba(255,255,255,.78);
+  --line-soft:rgba(23,21,15,.1);
+
+  --glass:rgba(255,255,255,.72);
+  --glass-strong:rgba(255,255,255,.88);
+  --glass-dark:rgba(23,21,15,.9);
+  --white:#fff;
+
+  --amber:#ffc400;
+  --amber-deep:#d99b00;
+  --rose:#e76f8f;
+  --sky:#59b8d8;
+  --mint:#3f9e83;
+  --violet:#8b7ad6;
+  --danger:#c94f5b;
+  --ok:#1f8f68;
+
+  --shadow-lg:0 34px 80px -38px rgba(92,62,0,.45);
+  --shadow-md:0 18px 44px -24px rgba(92,62,0,.32);
+  --shadow-sm:0 8px 22px -14px rgba(92,62,0,.3);
+
+  --radius-xl:32px;
+  --radius-lg:26px;
+  --radius-md:18px;
+  --radius-sm:13px;
+
+  --font-sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"SFMono-Regular","Cascadia Code","Roboto Mono",Consolas,monospace;
+
+  --ease:cubic-bezier(.22,.8,.24,1);
+
+  /* 学科色，与原版 color 枚举一致 */
+  --c-amber:#ffc400;
+  --c-rose:#e76f8f;
+  --c-sky:#59b8d8;
+  --c-mint:#3f9e83;
+  --c-violet:#8b7ad6;
+  --c-ink:#17150f;
+}
+
+/* 学科色工具类 */
+.tone-amber{--tone:var(--c-amber)}
+.tone-rose{--tone:var(--c-rose)}
+.tone-sky{--tone:var(--c-sky)}
+.tone-mint{--tone:var(--c-mint)}
+.tone-violet{--tone:var(--c-violet)}
+.tone-ink{--tone:var(--c-ink)}
