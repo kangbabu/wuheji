@@ -1,1 +1,70 @@
-# wuheji
+# 乌合集
+
+一个练习用作品集站点。纯静态，没有构建步骤，没有后端。
+
+- **方舟市场** —— 末世柜台经营游戏（Windows 单机，HTML + Canvas）
+- **期末周** —— 本地优先的选择题练习工具（React + PWA + Electron + Android）
+- **文档转题库** —— 把 Word 里的选择题转成期末周能导入的 JSON（纯前端）
+
+## 结构
+
+```
+index.html                    乌合集首页（作品 + 工具 + 联系）
+404.html                      找不到页面时的兜底页
+favicon.ico / icon-*.png      站点图标（"乌"字标）
+site.webmanifest              图标与站点信息
+robots.txt / .nojekyll        静态托管的小配置
+assets/covers/                作品封面
+projects/ark/                 方舟市场官网（含视差开场、截图、下载）
+projects/finalweek/           期末周介绍页
+projects/finalweek/app/       期末周 PWA 本体（可直接在线使用）
+tools/docx2json/              文档转题库（上传 .docx，导出 JSON）
+download/                     安装包与示例数据（大文件后续走 R2）
+docs/                         设计稿、截图、逆向报告
+```
+
+> `.nojekyll` 是为了 GitHub Pages：不加的话，Jekyll 会跳过下划线开头的文件。
+
+## 部署
+
+静态托管，根目录就是本站根目录。
+
+- Cloudflare Pages：构建命令留空，输出目录填 `/`
+- GitHub Pages：直接指向仓库根即可
+
+页面之间的链接全部是**相对路径**，所以放在域名根或子目录都能跑。
+
+首页的 `og:image` 目前写的是相对路径，等域名定了可以换成绝对地址（社交平台分享卡片才稳定）。
+
+## 大文件
+
+`download/` 里的 APK 与 zip 体积可以接受；`期末周` 的 Windows 包约 163 MB，超过静态托管的单文件上限，后续放到 Cloudflare R2，页面里的下载按钮改成 R2 直链。
+
+## 加一个新作品
+
+1. 在 `projects/<名字>/` 放它的介绍页（可复制 `projects/finalweek/` 改）
+2. 封面丢进 `assets/covers/`，建议 1400px 宽
+3. 在 `index.html` 里复制一张 `<a class="card">`，改封面、标题、描述、标签、链接
+4. 如果它有大文件，放 R2，页面里写链接
+
+## 本地预览
+
+页面里用了 `fetch` 和相对子资源，直接双击打开会有跨域问题，必须起一个本地服务：
+
+**最省事**：双击 `docs\本地预览.bat`（起服务 + 自动开浏览器，关掉窗口即停）。
+
+**手动**：
+
+```bash
+cd /d F:\WuHeji
+python -m http.server 8130
+# 然后打开 http://127.0.0.1:8130
+```
+
+改完东西想自检链接有没有写错，双击 `docs\检查链接.cmd`。
+
+> 本地用 `http.server` 时访问不存在的地址，看到的是 Python 自带的 404，不是站点的 `404.html`——那是托管平台的兜底行为，本地要看直接开 `/404.html`。
+
+## 一点说明
+
+代码、美术、文案均为自制练习，非商业用途。站内的机构、人物、事件都是虚构的。
