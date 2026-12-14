@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://wuheji.pages.dev/sitemap.xml
