@@ -29,16 +29,42 @@ docs/                         设计稿、截图、逆向报告
 
 静态托管，根目录就是本站根目录。
 
+- **线上地址**：<https://wuheji.pages.dev>
 - Cloudflare Pages：构建命令留空，输出目录填 `/`
 - GitHub Pages：直接指向仓库根即可
 
 页面之间的链接全部是**相对路径**，所以放在域名根或子目录都能跑。
 
-首页的 `og:image` 目前写的是相对路径，等域名定了可以换成绝对地址（社交平台分享卡片才稳定）。
+`index.html`、`projects/ark/`、`projects/finalweek/` 里的 `og:url` / `og:image` 和 `sitemap.xml` 写死了 `wuheji.pages.dev`，**换域名要一起改**。
 
-## 大文件
+## 以后怎么更新
 
-`download/` 里的 APK 与 zip 体积可以接受；`期末周` 的 Windows 包约 163 MB，超过静态托管的单文件上限，后续放到 Cloudflare R2，页面里的下载按钮改成 R2 直链。
+### A. 连了 GitHub（推荐，一次推送就上线）
+
+1. 改 `F:\WuHeji` 里的文件
+2. 自检：双击 `docs\本地预览.bat` 看效果，双击 `docs\检查链接.cmd` 查链接
+3. 推上去，三种方式任选：
+   - **GitHub Desktop**：写一句 Summary → Commit to main → Push
+   - **命令行**：`git add -A && git commit -m "改了啥" && git push`
+   - **网页**：仓库页 → Add file → Upload files → 拖文件 → Commit（一次最多 100 个文件）
+4. Cloudflare → Workers & Pages → 选项目 → **Deployments**，等最新一条变成 `Success`
+5. 浏览器 **Ctrl+F5** 强刷
+
+### B. 没连 GitHub（直接上传）
+
+Cloudflare → 项目 → Create deployment → 把 `F:\WuHeji` 整个文件夹拖进去 → Deploy。
+
+### 缓存
+
+同名文件更新后，浏览器可能还拿着旧的：`Ctrl+F5` 就够了。改动大就把文件名带上版本（`ark-cover.jpg` → `ark-cover-2.jpg`），或者在 Cloudflare 的 Caching → Purge Everything 清一次。
+
+### 回滚
+
+Deployments 里对任意一次旧部署点 **Rollback**，十几秒回到那一版。
+
+### 大文件
+
+单文件上限 25 MB。期末周的 Windows 包约 163 MB，走 Cloudflare R2（建好桶后把公开域名给我，我来改链接）；`download/` 里的 APK（6.4 MB）和示例题库放本站没问题。
 
 ## 加一个新作品
 

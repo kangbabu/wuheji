@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>期末周 · 本地优先的选择题练习工具</title>
+<meta name="description" content="期末周 —— 题库、练习记录都存在你本机的选择题练习工具，支持 LaTeX 公式、图片题、错题对照。">
+<meta name="theme-color" content="#FFD21E">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="icon" href="../../icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wuheji.pages.dev/projects/finalweek/">
+<meta property="og:title" content="期末周 · 本地优先的选择题练习工具">
+<meta property="og:description" content="题库自己录，练习只留在本机。不登录、不上传、不联网也能用。">
+<meta property="og:image" content="https://wuheji.pages.dev/assets/covers/finalweek-home.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wuheji.pages.dev/assets/covers/finalweek-home.png">
+<style>
+  :root{
+    --bg:#0d0c0a; --ink:#f3ecdd; --dim:#9b9182; --dim2:#6b6357;
+    --yellow:#f2c81f; --yellow2:#d9ab0e;
+    --line:rgba(242,200,31,.16); --line2:rgba(243,236,221,.16);
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;
+    --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --mono:ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:rgba(242,200,31,.3)}
+
+  header{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+    padding:16px clamp(18px,5vw,56px);background:rgba(13,12,10,.8);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .back{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim);letter-spacing:.08em}
+  .back:hover{color:var(--ink)}
+  .back i{font-style:normal;font-size:16px}
+  .hi{display:flex;gap:clamp(12px,2.4vw,26px);font-size:12.5px;color:var(--dim);letter-spacing:.1em}
+  .hi a:hover{color:var(--yellow)}
+
+  .hero{
+    max-width:1120px;margin:0 auto;padding:clamp(44px,8vh,90px) clamp(20px,5vw,56px) clamp(30px,5vh,56px);
+    display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,52px);align-items:center;
+  }
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--dim2);text-transform:uppercase}
+  h1{
+    font-family:var(--serif);font-weight:600;margin:16px 0 0;
+    font-size:clamp(48px,9vw,88px);line-height:1.02;letter-spacing:.04em;
+  }
+  h1 .dot{color:var(--yellow)}
+  .lede{margin:22px 0 0;font-size:15.5px;color:#c5bbaa;max-width:40ch}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .badges i{font-style:normal;font-size:11.5px;letter-spacing:.06em;border:1px solid var(--line2);border-radius:99px;padding:5px 11px;color:#cdc2b1}
+  .badges i.on{border-color:rgba(242,200,31,.45);color:var(--yellow)}
+
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:10px;
+    font-size:14px;letter-spacing:.06em;border:1px solid transparent;transition:transform .25s,background .25s,border-color .25s,color .25s;
+  }
+  .btn.primary{background:var(--yellow);color:#181400;font-weight:600}
+  .btn.primary:hover{background:#ffdc4a;transform:translateY(-2px)}
+  .btn.ghost{border-color:var(--line2);color:#d8cdbb}
+  .btn.ghost:hover{border-color:var(--yellow);color:var(--yellow);transform:translateY(-2px)}
+  .btn small{font-size:11px;opacity:.65;font-family:var(--mono)}
+
+  .shot{position:relative;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 40px 90px -50px #000}
+  .shot img{width:100%;display:block}
+  .shot::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 80px rgba(0,0,0,.45);pointer-events:none}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:clamp(40px,7vh,80px) clamp(20px,5vw,56px)}
+  .sh{display:flex;align-items:baseline;gap:16px;margin-bottom:12px}
+  .sh h2{font-family:var(--serif);font-weight:500;font-size:clamp(24px,3.2vw,34px);margin:0;letter-spacing:.08em}
+  .sh span{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--dim2)}
+  .sp{color:#a89d8d;font-size:14.5px;max-width:62ch;margin:0 0 34px}
+
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,22px)}
+  .f{border:1px solid var(--line2);border-radius:12px;padding:20px 20px 22px;background:linear-gradient(180deg,rgba(242,200,31,.035),transparent)}
+  .f b{display:block;font-size:15px;font-weight:600;margin-bottom:8px;letter-spacing:.04em}
+  .f p{margin:0;font-size:13px;color:#a1958a}
+  .f em{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--yellow2);letter-spacing:.16em;display:block;margin-bottom:10px}
+
+  .gallery{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(14px,2vw,22px);align-items:start}
+  .gallery figure{margin:0}
+  .gallery figcaption{margin-top:10px;font-size:12px;color:var(--dim2);letter-spacing:.08em}
+
+  table.spec{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.spec th{text-align:left;font-weight:400;color:var(--dim2);font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;padding:12px 0;border-bottom:1px solid var(--line2);width:132px}
+  table.spec td{padding:12px 0;border-bottom:1px solid var(--line2);color:#c8bdad}
+  table.spec td b{color:var(--ink);font-weight:600}
+
+  .note{border-left:1px solid rgba(242,200,31,.4);padding-left:18px;color:#a89d8d;font-size:13.5px;margin-top:26px}
+  .note b{color:var(--yellow)}
+
+  footer{border-top:1px solid var(--line2);padding:26px clamp(20px,5vw,56px) 44px;display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;color:var(--dim2);font-size:11.5px;font-family:var(--mono);letter-spacing:.08em}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr}
+    .feats{grid-template-columns:1fr}
+    .gallery{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../../"><i>←</i>乌合集</a>
+  <div class="hi">
+    <a href="app/">在线试用</a>
+    <a href="#download">下载</a>
+  </div>
+</header>
+
+<main class="hero">
+  <div>
+    <div class="eyebrow">Final Week · 本地优先</div>
+    <h1>期末周<span class="dot">.</span></h1>
+    <p class="lede">
+      把不会的，练成会的。题库自己录，练习只留在本机——不登录、不上传、不联网也能用。
+    </p>
+    <div class="badges">
+      <i class="on">网页</i><i>Android</i><i>Windows</i><i>LaTeX 公式</i><i>离线可用</i>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="app/">进入练习 <span>→</span></a>
+      <a class="btn ghost" href="#download">下载安装包</a>
+    </div>
+  </div>
+  <a class="shot" href="app/"><img src="../../assets/covers/finalweek-home.png" alt="期末周 首页"></a>
+</main>
+
+<section class="wrap">
+  <div class="sh"><h2>它做什么</h2><span>WHAT IT DOES</span></div>
+  <p class="sp">一个给你自己用的刷题器。没有账号系统，没有云同步，数据全在你自己的设备上。</p>
+  <div class="feats">
+    <div class="f"><em>01 / PRACTICE</em><b>选科、选题量、开练</b><p>点学科、选 5 / 10 / 20 / 30 / 全部，交卷后统一批阅，错题和未答自动汇总。</p></div>
+    <div class="f"><em>02 / BANK</em><b>题库自己录</b><p>题干和选项都吃 LaTeX；每题可配图（粘贴即可），压缩后存在本机；选项最多 8 个。</p></div>
+    <div class="f"><em>03 / INSIGHT</em><b>看得见进步</b><p>最近 30 次正确率、学科掌握度、逐题解析对照，错在哪一眼能看出来。</p></div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-top:0">
+  <div class="sh"><h2>界面</h2><span>SCREENS</span></div>
+  <p class="sp">玻璃拟态 + 明黄色，白天看也不刺眼。下面两张是真实运行的截图。</p>
+  <div class="gallery">
+    <figure>
+      <a class="shot" href="app/"><img src="../../assets/covers/finalweek-home.png" alt="首页"></a>
+      <figcaption>首页 · 学科、题量、最近练习</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="app/"><img src="../../assets/covers/finalweek-quiz.png" alt="答题页"></a>
+      <figcaption>答题页 · 公式渲染、答题卡、计时</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap" id="download" style="padding-top:0">
+  <div class="sh"><h2>下载</h2><span>DOWNLOAD</span></div>
+  <table class="spec">
+    <tr><th>网页版</th><td><b><a href="app/" style="border-bottom:1px solid rgba(242,200,31,.5);color:var(--yellow)">直接打开</a></b> · 免安装，装成 PWA 后离线可用</td></tr>
+    <tr><th>Android</th><td><a href="../../download/期末周-Android.apk" download><b>期末周-Android.apk</b></a> · 6.4 MB · 支持 Android 8.0+ · debug 签名，自行安装</td></tr>
+    <tr><th>Windows</th><td>电脑版为 Electron 打包，体积约 160 MB，<b>暂时还没上架</b>（等站点接上对象存储再放）；急着用可以先邮件找我要</td></tr>
+    <tr><th>示例题库</th><td><a href="../../download/期末周-示例题库.json" download><b>期末周-示例题库.json</b></a> · 3 学科 14 题，导入即可试</td></tr>
+    <tr><th>批量录题</th><td>用 <a href="../../tools/docx2json/" style="border-bottom:1px solid rgba(242,200,31,.5);color:var(--yellow)">文档转题库</a> 把 Word 里的选择题转成 JSON，再到「题库管理 → 数据 → 导入题库」里导入</td></tr>
+    <tr><th>技术栈</th><td>React + Vite + TypeScript + Dexie(IndexedDB) + Electron + Capacitor</td></tr>
+  </table>
+  <div class="note">
+    数据存在本机 IndexedDB，清理站点数据或卸载应用会丢，<b>记得定期「导出备份」</b>。
+    电脑版和手机版的数据互相独立，换设备用备份 JSON 迁移。
+  </div>
+</section>
+
+<footer>
+  <span>期末周 v1.0.0 · 亢巴布</span>
+  <span><a href="../../">← 回到乌合集</a></span>
+</footer>
+
+</body>
+</html>

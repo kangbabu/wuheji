@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="yellow" x1="150" y1="380" x2="880" y2="650" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFDE3D"/>
+      <stop offset="0.45" stop-color="#FFC400"/>
+      <stop offset="1" stop-color="#F2A900"/>
+    </linearGradient>
+    <filter id="brush" x="-15%" y="-30%" width="130%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.009 0.018" numOctaves="2" seed="19" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="17" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#B57B00" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" rx="228" fill="#FFFFFF"/>
+
+  <!-- one hand-painted yellow wave, slightly roughened at the edges -->
+  <path d="M 156 532 C 220 398 318 388 396 506 C 474 624 556 646 632 524 C 708 402 798 386 872 492"
+        fill="none" stroke="url(#yellow)" stroke-width="86" stroke-linecap="round" stroke-linejoin="round"
+        filter="url(#brush)" opacity="0.98"/>
+
+  <!-- dry-brush tooth: a few short bristle marks at the two ends -->
+  <g stroke="#F2A900" stroke-linecap="round" filter="url(#soft)" opacity="0.85">
+    <path d="M 150 500 L 140 477" stroke-width="10"/>
+    <path d="M 150 566 L 136 588" stroke-width="8"/>
+    <path d="M 874 463 L 888 442" stroke-width="9"/>
+    <path d="M 879 520 L 893 538" stroke-width="7"/>
+  </g>
+</svg>
