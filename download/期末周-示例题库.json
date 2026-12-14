@@ -1,0 +1,242 @@
+{
+  "app": "finalweek",
+  "version": 1,
+  "exportedAt": "2026-12-07T00:00:00.000Z",
+  "subjects": [
+    {
+      "id": "subj-math",
+      "name": "高等数学",
+      "color": "amber",
+      "order": 0,
+      "createdAt": 1796618119002
+    },
+    {
+      "id": "subj-english",
+      "name": "大学英语",
+      "color": "sky",
+      "order": 1,
+      "createdAt": 1796618120002
+    },
+    {
+      "id": "subj-cs",
+      "name": "计算机基础",
+      "color": "mint",
+      "order": 2,
+      "createdAt": 1796618121002
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-cs-1",
+      "subjectId": "subj-cs",
+      "stem": "在计算机中，$1\\,\\text{KB}$ 等于（ ）",
+      "options": [
+        "1000 B",
+        "1024 B",
+        "1024 bit",
+        "8 B"
+      ],
+      "answer": 1,
+      "explanation": "二进制存储体系中 $1\\,\\text{KB}=2^{10}\\,\\text{B}=1024\\,\\text{B}$，$1\\,\\text{B}=8\\,\\text{bit}$。",
+      "createdAt": 1796618182004,
+      "updatedAt": 1796618182004
+    },
+    {
+      "id": "q-cs-2",
+      "subjectId": "subj-cs",
+      "stem": "下列软件中，不属于操作系统的是（ ）",
+      "options": [
+        "Windows",
+        "Linux",
+        "MySQL",
+        "Android"
+      ],
+      "answer": 2,
+      "explanation": "MySQL 是关系型数据库管理系统；Windows、Linux、Android 都是操作系统。",
+      "createdAt": 1796618242004,
+      "updatedAt": 1796618242004
+    },
+    {
+      "id": "q-cs-3",
+      "subjectId": "subj-cs",
+      "stem": "HTML 中用于创建超链接的标签是（ ）",
+      "options": [
+        "<a>",
+        "<p>",
+        "<img>",
+        "<link>"
+      ],
+      "answer": 0,
+      "explanation": "<a> 标签配合 href 属性创建超链接；<p> 是段落，<img> 是图片，<link> 用于引入外部资源（如样式表）。",
+      "createdAt": 1796618302004,
+      "updatedAt": 1796618302004
+    },
+    {
+      "id": "q-cs-4",
+      "subjectId": "subj-cs",
+      "stem": "二进制数 $1011_2$ 对应的十进制数是（ ）",
+      "options": [
+        "9",
+        "11",
+        "13",
+        "15"
+      ],
+      "answer": 1,
+      "explanation": "按权展开：$1\\times 2^3+0\\times 2^2+1\\times 2^1+1\\times 2^0=8+0+2+1=11$。",
+      "createdAt": 1796618362004,
+      "updatedAt": 1796618362004
+    },
+    {
+      "id": "q-english-1",
+      "subjectId": "subj-english",
+      "stem": "The meeting was _____ until next Monday because of the storm.",
+      "options": [
+        "put off",
+        "put on",
+        "put out",
+        "put up"
+      ],
+      "answer": 0,
+      "explanation": "put off 表示“推迟”。句意：由于暴风雨，会议被推迟到下周一。put on 是“穿上/上演”，put out 是“扑灭”，put up 是“搭建/张贴”。",
+      "createdAt": 1796617942004,
+      "updatedAt": 1796617942004
+    },
+    {
+      "id": "q-english-2",
+      "subjectId": "subj-english",
+      "stem": "Choose the correct word: She has lived here _____ 2018.",
+      "options": [
+        "for",
+        "since",
+        "from",
+        "in"
+      ],
+      "answer": 1,
+      "explanation": "since 接时间点，for 接时间段。2018 是时间点，且句子使用现在完成时，所以选 since。",
+      "createdAt": 1796618002004,
+      "updatedAt": 1796618002004
+    },
+    {
+      "id": "q-english-3",
+      "subjectId": "subj-english",
+      "stem": "习语 “break the ice” 最接近的意思是（ ）",
+      "options": [
+        "打破僵局",
+        "破冰捕鱼",
+        "降低温度",
+        "中断会议"
+      ],
+      "answer": 0,
+      "explanation": "break the ice 字面是“破冰”，实际表示在社交场合打破沉默、活跃气氛，即“打破僵局”。",
+      "createdAt": 1796618062004,
+      "updatedAt": 1796618062004
+    },
+    {
+      "id": "q-english-4",
+      "subjectId": "subj-english",
+      "stem": "Neither of the answers _____ correct.",
+      "options": [
+        "is",
+        "are",
+        "were",
+        "be"
+      ],
+      "answer": 0,
+      "explanation": "neither of + 复数名词作主语时，传统语法中谓语通常用单数。这里表示“两个答案都不正确”，选 is。",
+      "createdAt": 1796618122004,
+      "updatedAt": 1796618122004
+    },
+    {
+      "id": "q-math-1",
+      "subjectId": "subj-math",
+      "stem": "极限 $\\lim_{x\\to 0}\\frac{\\sin 3x}{x}$ 的值为（ ）",
+      "options": [
+        "0",
+        "1",
+        "3",
+        "不存在"
+      ],
+      "answer": 2,
+      "explanation": "利用等价无穷小：当 $x\\to 0$ 时，$\\sin 3x \\sim 3x$，所以原式 $=\\lim_{x\\to 0}\\frac{3x}{x}=3$。",
+      "createdAt": 1796617582004,
+      "updatedAt": 1796617582004
+    },
+    {
+      "id": "q-math-2",
+      "subjectId": "subj-math",
+      "stem": "设 $f(x)=x^3-3x$，则 $f'(1)=$（ ）",
+      "options": [
+        "-3",
+        "0",
+        "1",
+        "3"
+      ],
+      "answer": 1,
+      "explanation": "$f'(x)=3x^2-3$，代入 $x=1$ 得 $f'(1)=3-3=0$。",
+      "createdAt": 1796617642004,
+      "updatedAt": 1796617642004
+    },
+    {
+      "id": "q-math-3",
+      "subjectId": "subj-math",
+      "stem": "$\\int_0^1 2x\\,dx =$（ ）",
+      "options": [
+        "0",
+        "$\\frac{1}{2}$",
+        "1",
+        "2"
+      ],
+      "answer": 2,
+      "explanation": "原函数为 $x^2$，所以 $\\int_0^1 2x\\,dx=\\left[x^2\\right]_0^1=1$。",
+      "createdAt": 1796617702004,
+      "updatedAt": 1796617702004
+    },
+    {
+      "id": "q-math-4",
+      "subjectId": "subj-math",
+      "stem": "若事件 $A$、$B$ 互斥，且 $P(A)=0.3$，$P(B)=0.4$，则 $P(A\\cup B)=$（ ）",
+      "options": [
+        "0.12",
+        "0.58",
+        "0.7",
+        "1"
+      ],
+      "answer": 2,
+      "explanation": "互斥事件满足 $P(A\\cup B)=P(A)+P(B)=0.3+0.4=0.7$。注意 $0.12$ 是 $P(A\\cap B)$。",
+      "createdAt": 1796617762004,
+      "updatedAt": 1796617762004
+    },
+    {
+      "id": "q-math-5",
+      "subjectId": "subj-math",
+      "stem": "二阶行列式 $\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$ 的值为（ ）",
+      "options": [
+        "-10",
+        "-2",
+        "2",
+        "10"
+      ],
+      "answer": 1,
+      "explanation": "二阶行列式按对角线计算：$1\\times 4-2\\times 3=4-6=-2$。",
+      "createdAt": 1796617822004,
+      "updatedAt": 1796617822004
+    },
+    {
+      "id": "q-math-6",
+      "subjectId": "subj-math",
+      "stem": "如图，直角三角形的两条直角边分别为 $3$ 和 $4$，则斜边长为（ ）",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "$\\sqrt{7}$"
+      ],
+      "answer": 0,
+      "explanation": "由勾股定理：斜边 $=\\sqrt{3^2+4^2}=\\sqrt{25}=5$。这是最经典的 3-4-5 直角三角形。",
+      "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22560%22%20height%3D%22250%22%20viewBox%3D%220%200%20560%20250%22%3E%0A%20%20%3Crect%20width%3D%22560%22%20height%3D%22250%22%20rx%3D%2222%22%20fill%3D%22%23FFF8E1%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M140%20200%20L430%20200%20L140%2062%20Z%22%20fill%3D%22rgba(255%2C210%2C30%2C0.30)%22%20stroke%3D%22%23191919%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M140%20178%20h22%20v22%22%20fill%3D%22none%22%20stroke%3D%22%23191919%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Ctext%20x%3D%22280%22%20y%3D%22232%22%20font-family%3D%22Segoe%20UI%2C%20sans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22700%22%20fill%3D%22%23191919%22%20text-anchor%3D%22middle%22%3E3%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22112%22%20y%3D%22142%22%20font-family%3D%22Segoe%20UI%2C%20sans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22700%22%20fill%3D%22%23191919%22%20text-anchor%3D%22middle%22%3E4%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22300%22%20y%3D%22118%22%20font-family%3D%22Segoe%20UI%2C%20sans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22700%22%20fill%3D%22%23191919%22%20text-anchor%3D%22middle%22%3E%3F%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "createdAt": 1796617882004,
+      "updatedAt": 1796617882004
+    }
+  ],
+  "sessions": []
+}
